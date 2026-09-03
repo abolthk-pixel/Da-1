@@ -1,0 +1,217 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body { direction: rtl; }
+body { font-family: 'Vazirmatn', sans-serif; }
+
+/* Numbers (KPIs, IDs, dates, table figures): use the Persian-aware font
+   with tabular figures so digits line up in columns — this replaces the
+   earlier mistake of using a Latin-only monospace font for Persian digits. */
+.num {
+  font-family: 'Vazirmatn', sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'ss01' 1;
+  font-weight: 600;
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-white/5 px-3.5 py-2.5 text-sm outline-none transition-colors;
+  }
+  .input:focus {
+    @apply border-primary ring-4 ring-primary/15;
+  }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes bubbleIn {
+  from { opacity: 0; transform: scale(0.92) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes pillPop {
+  0% { transform: scale(0.5); opacity: 0; }
+  70% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.3); }
+  50% { box-shadow: 0 0 0 6px rgba(37, 99, 235, 0); }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes wavePulse {
+  0% { transform: scaleY(0.6); }
+  100% { transform: scaleY(1.1); }
+}
+
+.wave-bar-active {
+  animation: wavePulse 0.5s ease-in-out infinite alternate;
+  animation-delay: var(--wave-delay, 0ms);
+}
+
+/* Reduce blur intensity on small/low-power screens — heavy
+   backdrop-filter is a common cause of scroll jank on mid-range phones. */
+@media (max-width: 640px) {
+  .backdrop-blur-md { backdrop-filter: blur(6px); }
+  .backdrop-blur-xl { backdrop-filter: blur(10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(15,42,74,.25); border-radius: 10px; }
+
+:root { --app-bg-light: #F7F8FA; --app-bg-dark: #0B1120; }
+body { background: var(--app-bg-light); }
+.dark body { background: var(--app-bg-dark); }
+
+/* Premium bubble shadows — light and airy like Telegram, never heavy */
+.bubble-mine {
+  box-shadow: 0 1px 2px 0 rgba(37, 99, 235, 0.14), 0 1px 1px 0 rgba(15, 42, 74, 0.05);
+}
+.bubble-other {
+  box-shadow: 0 1px 2px 0 rgba(15, 42, 74, 0.10), 0 0 0 1px rgba(15, 42, 74, 0.04);
+}
+
+/* Telegram-style chat backdrop: soft tinted gray with a faint dot texture.
+   The radial-gradient draws a cheap 1px dot grid so the bubble area has
+   depth without any image asset. */
+.chat-bg {
+  background-color: #eef1f6;
+  background-image: radial-gradient(rgba(15, 42, 74, 0.05) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.dark .chat-bg {
+  background-color: #0b1120;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+}
+
+/* Premium skeleton shimmer */
+.skeleton-shimmer {
+  background: linear-gradient(90deg, rgba(15,42,74,0.06) 25%, rgba(15,42,74,0.12) 50%, rgba(15,42,74,0.06) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+.dark .skeleton-shimmer {
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+  background-size: 200% 100%;
+}
+
+/* Premium glass effect */
+.glass {
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+}
+
+/* Smooth list transitions */
+.chat-item {
+  transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+.chat-item:active {
+  transform: scale(0.98);
+}
+
+/* Message entrance */
+.msg-enter {
+  animation: bubbleIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Send button glow */
+.send-glow {
+  animation: pulseGlow 2s infinite;
+}
+
+/* Thread slide transitions */
+.thread-enter {
+  animation: slideInLeft 0.2s ease both;
+}
+
+/* Bottom sheet slide up */
+.sheet-enter {
+  animation: slideUp 0.3s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+/* Reaction pop */
+.reaction-pop {
+  animation: pillPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Premium focus ring */
+*:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Smooth scrollbar fade on hover */
+.scroll-premium::-webkit-scrollbar {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.scroll-premium:hover::-webkit-scrollbar {
+  opacity: 1;
+}
+
+/* Hide scrollbar */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Avatar ring for online users */
+.avatar-online-ring {
+  box-shadow: 0 0 0 2px #10B981, 0 0 0 4px rgba(16, 185, 129, 0.2);
+}
+
+/* Conversation list item hover lift */
+.conv-item-hover:hover {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.04), rgba(16, 185, 129, 0.02));
+}
+.dark .conv-item-hover:hover {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(16, 185, 129, 0.04));
+}
