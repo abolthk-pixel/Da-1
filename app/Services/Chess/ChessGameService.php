@@ -527,7 +527,13 @@ class ChessGameService
     public function sweepTimeouts(): int
     {
         $now = now();
-        $games = ChessGame::where('status', 'active')->whereNotNull('last_move_at')->get();
+        // Only check games that haven't had activity in 30+ seconds
+        // to avoid loading fresh games into memory unnecessarily.
+        $games = ChessGame::where('status', 'active')
+            ->whereNotNull('last_move_at')
+            ->where('last_move_at', '<', $now->copy()->subSeconds(30))
+            ->limit(50)
+            ->get();
         $finished = 0;
 
         foreach ($games as $game) {
@@ -537,7 +543,7 @@ class ChessGameService
             if ($isAiSide) {
                 // AI due? It should have moved inline; if the request died,
                 // recover it here so games never stall.
-                if ($now->diffInMilliseconds($game->last_move_at, false) > 60_000) {
+                if ($now->diffInMilliseconds($game->last_move_at, false) > 120_000) {
                     DB::transaction(function () use ($game) {
                         $fresh = ChessGame::lockForUpdate()->find($game->id);
                         if ($fresh && $fresh->status === 'active') {
@@ -817,7 +823,9 @@ class ChessGameService
 
     private function assertEnabled(): void
     {
-        $setting = \App\Models\Chess\ChessSetting::where('game_key', 'chess')->first();
+        $setting = cache()->remember('chess.enabled', 300, fn () =>
+            \App\Models\Chess\ChessSetting::where('game_key', 'chess')->first()
+        );
         if ($setting && ! $setting->enabled) {
             throw new AppError('بخش شطرنج موقتاً غیرفعال است.', 403);
         }
@@ -825,15 +833,23 @@ class ChessGameService
 
     private function assertRankedEnabled(): void
     {
-        $setting = \App\Models\Chess\ChessSetting::where('game_key', 'chess')->first();
+        $setting = cache()->remember('chess.ranked_enabled', 300, fn () =>
+            \App\Models\Chess\ChessSetting::where('game_key', 'chess')->first()
+        );
         if ($setting && ! $setting->ranked_enabled) {
             throw new AppError('بازی رتبهبندیشده موقتاً غیرفعال است.', 403);
         }
     }
 
-    /** Reconstruct the position by replaying every persisted move. */
+    /** Reconstruct the position from current_fen (fast path) or by replaying. */
     public function loadPosition(ChessGame $game): ChessPosition
     {
+        // Fast path: use the cached FEN if available (avoids replaying all moves)
+        if ($game->current_fen && $game->current_fen !== ChessPosition::START_FEN) {
+            return ChessPosition::fromFen($game->current_fen);
+        }
+
+        // Fallback: replay from initial position
         $pos = ChessPosition::fromFen($game->initial_fen ?: ChessPosition::START_FEN);
         $moves = ChessMove::where('game_id', $game->id)->orderBy('move_number')->orderBy('id')->get();
 

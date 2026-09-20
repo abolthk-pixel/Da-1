@@ -111,21 +111,31 @@ class ChessRealtimeService
      */
     public function gameSnapshot(ChessGame $game): array
     {
-        // A snapshot is taken more than once per request (e.g. the move event
-        // pushed right after the human moved, then the response body after
-        // the AI answered). The relation would otherwise stay cached from the
-        // earlier call and the response would ship a move list missing the
-        // opponent's reply — so always re-read it.
+        // Eager-load only what's needed — avoid N+1 on stats queries
         $game->load('moves');
-        $game->loadMissing(['whiteUser', 'blackUser', 'winner', 'drawOfferedBy']);
+        $game->loadMissing(['whiteUser', 'blackUser', 'drawOfferedBy']);
 
         $data = $game->toArray();
 
-        // The loaded relations would otherwise serialize whole user rows —
-        // including email and phone — to the opponent. Everything the clients
-        // need is already in `players` (and a minimal card for the draw offer).
         unset($data['whiteUser'], $data['blackUser'], $data['winner']);
         $data['drawOfferedBy'] = $game->drawOfferedBy ? $game->drawOfferedBy->publicCard() : null;
+
+        // Batch-load stats for both players in ONE query instead of two
+        $playerIds = [];
+        foreach (['white', 'black'] as $color) {
+            $uid = $color === 'white' ? $game->white_user_id : $game->black_user_id;
+            $isAi = ($color === 'white' ? $game->white_type : $game->black_type) === 'ai';
+            if (! $isAi && $uid) {
+                $playerIds[] = $uid;
+            }
+        }
+        $statsMap = [];
+        if ($playerIds) {
+            $statsRows = ChessStatistic::whereIn('user_id', $playerIds)->get()->keyBy('user_id');
+            foreach ($playerIds as $pid) {
+                $statsMap[$pid] = $statsRows[$pid] ?? null;
+            }
+        }
 
         $data['players'] = [];
         foreach (['white', 'black'] as $color) {
@@ -133,10 +143,7 @@ class ChessRealtimeService
             $isAi = ($color === 'white' ? $game->white_type : $game->black_type) === 'ai';
             $rating = 1200;
             if (! $isAi && $uid) {
-                // The ?? must wrap the access, not the cast: `(int) null ?? 1200`
-                // evaluates to 0, so a player without a stats row showed a
-                // rating of 0 until their first finished game.
-                $rating = (int) (optional(ChessStatistic::where('user_id', $uid)->first())->rating ?? 1200);
+                $rating = (int) ($statsMap[$uid]->rating ?? 1200);
                 $rating = (int) ($game->rating_after[$color] ?? $rating);
             }
             $data['players'][$color] = [

@@ -77,8 +77,8 @@ class ChessRealtimeController extends ApiController
         echo ":connected\n\n";
         flush();
 
-        $deadline = time() + 25; // reconnect periodically so proxies don't idle-kill
-        $nextMaintenanceAt = microtime(true) + 6; // initial sweep already ran above
+        $deadline = time() + 120; // 2 min hold — fewer reconnects on shared hosting
+        $nextMaintenanceAt = microtime(true) + 30; // sweep every 30s, not 6s
 
         while (true) {
             if (connection_aborted()) {
@@ -90,9 +90,6 @@ class ChessRealtimeController extends ApiController
 
             $events = ChessEvent::where('user_id', $user->id)
                 ->where('id', '>', $lastId)
-                // A brand-new stream (lastEventId 0) must not replay the
-                // whole outbox — only the last few minutes matter, because
-                // every page re-fetches authoritative state on mount anyway.
                 ->when($lastId === 0, fn ($q) => $q->where('created_at', '>', now()->subMinutes(15)))
                 ->orderBy('id')
                 ->limit(100)
@@ -106,27 +103,24 @@ class ChessRealtimeController extends ApiController
             }
             flush();
 
-            // Maintenance every ~6 seconds (wall-clock, so the poll interval
-            // below can change without changing the sweep cadence).
+            // Maintenance every 30 seconds — reduce DB load on shared hosting
             if (microtime(true) >= $nextMaintenanceAt) {
-                $nextMaintenanceAt = microtime(true) + 6;
+                $nextMaintenanceAt = microtime(true) + 30;
                 try {
                     app(ChessGameService::class)->sweepTimeouts();
                     app(ChessInvitationService::class)->sweepExpired();
-                    app(ChessRealtimeService::class)->pruneEvents();
+                    app(ChessRealtimeService::class)->pruneEvents(7); // keep 7 days
                 } catch (\Throwable) {
                     // never kill the stream on maintenance errors
                 }
             }
 
-            // 300ms poll: a move made by the opponent lands almost instantly
-            // instead of waiting up to a full second. The query is a single
-            // indexed lookup on (user_id, id) so the extra ticks are cheap.
-            usleep(300_000);
+            // 1s poll — safe for shared hosting, still fast enough for chess
+            usleep(1_000_000);
         }
 
         // Tell the browser to reconnect with the last seen id immediately.
-        echo "retry: 500\n\n";
+        echo "retry: 2000\n\n";
         flush();
 
         return response('', 200);
