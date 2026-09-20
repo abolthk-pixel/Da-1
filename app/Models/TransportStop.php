@@ -10,6 +10,11 @@ class TransportStop extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'route_id', 'name', 'address', 'latitude', 'longitude',
+        'order_index', 'time',
+    ];
+
     protected $casts = [
         'latitude' => 'string',
         'longitude' => 'string',

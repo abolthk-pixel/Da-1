@@ -10,10 +10,17 @@ class Article extends BaseModel
 {
     protected $table = 'articles';
 
+    protected $fillable = [
+        'title', 'slug', 'excerpt', 'content', 'cover_image',
+        'category_id', 'author_id', 'status', 'scheduled_at',
+        'published_at', 'view_count', 'reading_time',
+        'is_featured', 'is_commentable',
+    ];
+
     /** Serialized as `statusLabel` (camelized) on every article payload. */
     protected $appends = ['status_label'];
 
-    public function getStatusLabelAttribute(): string
+    public function getStatusLabelAttribute(): ?string
     {
         return Constants::ARTICLE_STATUS_LABEL[$this->status] ?? $this->status;
     }

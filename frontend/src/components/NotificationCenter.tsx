@@ -85,7 +85,11 @@ export function NotificationCenter() {
         role="menu"
         aria-hidden={!open}
         className={clsx(
-          'absolute left-0 top-12 z-30 w-80 max-h-96 overflow-y-auto rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1120] shadow-e4',
+          // Mobile: a fixed sheet pinned inside the viewport (the bell sits near
+          // the left edge in the RTL topbar, so a left-anchored 320px dropdown
+          // would spill past the right edge). sm+: classic dropdown under the bell.
+          'fixed left-2 right-2 top-16 z-30 max-h-[70vh] overflow-y-auto rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1120] shadow-e4',
+          'sm:absolute sm:left-0 sm:right-auto sm:top-12 sm:w-80 sm:max-h-96',
           'origin-top-left transition-all duration-200 ease-out',
           open ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto' : 'opacity-0 scale-95 -translate-y-1 pointer-events-none'
         )}

@@ -9,6 +9,11 @@ class FileItem extends BaseModel
 {
     protected $table = 'file_items';
 
+    protected $fillable = [
+        'name', 'folder_id', 'url', 'size_bytes', 'mime_type',
+        'version', 'is_trashed', 'trashed_at', 'is_favorite', 'uploaded_by',
+    ];
+
     protected $casts = [
         'size_bytes' => 'integer',
         'version' => 'integer',

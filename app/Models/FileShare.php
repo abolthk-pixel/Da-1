@@ -10,6 +10,11 @@ class FileShare extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'file_item_id', 'shared_with_user_id', 'permission',
+        'token', 'created_by',
+    ];
+
     protected $casts = [
         'created_at' => 'datetime',
     ];

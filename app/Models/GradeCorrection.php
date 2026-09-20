@@ -8,6 +8,11 @@ class GradeCorrection extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'exam_result_id', 'grade_id', 'old_marks', 'new_marks',
+        'reason', 'changed_by',
+    ];
+
     protected $casts = [
         'old_marks' => 'string',
         'new_marks' => 'string',

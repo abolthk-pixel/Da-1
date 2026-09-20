@@ -10,6 +10,11 @@ class Fine extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'loan_id', 'student_id', 'amount', 'reason',
+        'is_paid', 'paid_at',
+    ];
+
     protected $casts = [
         'amount' => 'string',
         'is_paid' => 'boolean',

@@ -1,11 +1,13 @@
 import { useState, type MouseEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatDate } from '@/utils/formatDateTime';
 import { classesApi } from '@/api/classes';
 import { teachersApi } from '@/api/teachers';
 import { subjectsApi } from '@/api/subjects';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import JalaliDatePicker, { JalaliDateRangePicker } from '@/components/ui/JalaliDatePicker';
 import { NumInput, enToFa } from '@/components/ui/NumInput';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -363,7 +365,7 @@ export default function Classes() {
                       </td>
                       <td className="px-3 py-2 text-xs text-slate-400">{a.Subject?.subjectName ?? '—'}</td>
                       <td className="px-3 py-2 text-xs">{a.status === 'active' ? <span className="text-emerald-500">فعال</span> : <span className="text-slate-400">غیرفعال</span>}</td>
-                      <td className="px-3 py-2 num text-[11px] text-slate-400">{a.startDate ? `${a.startDate}${a.endDate ? ` ← ${a.endDate}` : ''}` : '—'}</td>
+                      <td className="px-3 py-2 num text-[11px] text-slate-400">{a.startDate ? `${formatDate(a.startDate)}${a.endDate ? ` ← ${formatDate(a.endDate)}` : ''}` : '—'}</td>
                       <td className="px-3 py-2">
                         {can('classes', 'update', role) && (
                           <div className="flex gap-1">
@@ -408,14 +410,14 @@ export default function Classes() {
               <option value="inactive">غیرفعال</option>
             </select>
           </label>
-          <div className="grid grid-cols-2 gap-3 sm:col-span-2">
-            <label className="block text-xs font-bold text-slate-500">شروع دوره
-              <input type="date" className="input mt-1.5 num" value={assignForm.startDate} onChange={(e) => setAssignForm((f) => ({ ...f, startDate: e.target.value }))} />
-            </label>
-            <label className="block text-xs font-bold text-slate-500">پایان دوره
-              <input type="date" className="input mt-1.5 num" value={assignForm.endDate} onChange={(e) => setAssignForm((f) => ({ ...f, endDate: e.target.value }))} />
-            </label>
-          </div>
+          <label className="block text-xs font-bold text-slate-500 sm:col-span-2">بازهٔ دوره
+            <JalaliDateRangePicker
+              className="mt-1.5 num"
+              start={assignForm.startDate}
+              end={assignForm.endDate}
+              onChange={(s, e) => setAssignForm((f) => ({ ...f, startDate: s, endDate: e }))}
+            />
+          </label>
         </div>
         {assignError && <p className="mt-3 rounded-lg bg-red-50 dark:bg-red-500/10 px-3 py-2 text-xs font-bold text-red-500">{assignError}</p>}
         <div className="mt-6 flex justify-end gap-2 border-t border-slate-200 dark:border-white/10 pt-4">

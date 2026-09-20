@@ -10,6 +10,10 @@ class StudentTransportAssignment extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'student_id', 'route_id', 'stop_id', 'direction', 'is_active',
+    ];
+
     protected $casts = [
         'is_active' => 'boolean',
         'created_at' => 'datetime',

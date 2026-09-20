@@ -10,6 +10,10 @@ class EventAttendee extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'event_id', 'user_id', 'status',
+    ];
+
     protected function jsonRelationMap(): array
     {
         return [

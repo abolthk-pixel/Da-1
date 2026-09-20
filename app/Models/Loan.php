@@ -8,6 +8,11 @@ class Loan extends BaseModel
 {
     protected $table = 'loans';
 
+    protected $fillable = [
+        'copy_id', 'student_id', 'loan_date', 'due_date', 'return_date',
+        'status', 'renewed_count', 'fine_amount', 'issued_by',
+    ];
+
     protected $casts = [
         'loan_date' => 'date:Y-m-d',
         'due_date' => 'date:Y-m-d',

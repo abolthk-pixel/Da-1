@@ -8,6 +8,10 @@ class ClassSubject extends BaseModel
 {
     protected $table = 'class_subjects';
 
+    protected $fillable = [
+        'class_id', 'subject_id', 'teacher_id',
+    ];
+
     protected function jsonRelationMap(): array
     {
         return [

@@ -9,6 +9,13 @@ class SchoolEvent extends BaseModel
 {
     protected $table = 'events';
 
+    protected $fillable = [
+        'title', 'description', 'event_type', 'start_at', 'end_at',
+        'all_day', 'recurring_rule', 'color', 'location', 'room_id',
+        'class_id', 'related_exam_id', 'related_assignment_id',
+        'created_by', 'is_public',
+    ];
+
     protected $casts = [
         'start_at' => 'datetime',
         'end_at' => 'datetime',

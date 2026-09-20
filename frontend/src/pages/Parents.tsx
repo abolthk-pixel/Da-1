@@ -6,6 +6,7 @@ import { financeApi } from '@/api/finance';
 import { transportApi } from '@/api/transport';
 import { teachersApi } from '@/api/teachers';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { JalaliDateTimeField } from '@/components/ui/JalaliDatePicker';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -16,35 +17,20 @@ import { useToast } from '@/components/ui/Toast';
 import { Icon } from '@/components/icons/Icon';
 import { useAppSelector } from '@/store/hooks';
 import { useLookupLabels } from '@/hooks/useLabels';
+import { useStatusColors } from '@/hooks/useStatusColors';
 import type { Appointment, ChildSummary } from '@/types';
 import clsx from 'clsx';
 
 const fmt = (v: number | null | undefined) => (v == null ? '—' : `${Math.round(v).toLocaleString('fa-IR')} تومان`);
 const fmtDate = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString('fa-IR', { day: 'numeric', month: 'long', year: 'numeric' }) : '—');
 
-// Badge color per appointment status — Persian labels come from the backend lookup (appointmentStatuses).
-const APPOINTMENT_STATUS_COLOR: Record<string, 'gray' | 'blue' | 'amber' | 'green' | 'red'> = {
-  requested: 'amber',
-  confirmed: 'green',
-  cancelled: 'red',
-  completed: 'gray',
-};
-
-// Badge color per invoice status — Persian labels come from the backend lookup (invoiceStatuses).
-const INVOICE_STATUS_COLOR: Record<string, 'gray' | 'blue' | 'amber' | 'green' | 'red'> = {
-  draft: 'gray',
-  issued: 'blue',
-  partial: 'amber',
-  paid: 'green',
-  overdue: 'red',
-  cancelled: 'gray',
-};
 
 /* ================= Child detail (grades / finance / transport / messages) ================= */
 function ChildDetail({ child }: { child: ChildSummary }) {
   const [tab, setTab] = useState<'grades' | 'finance' | 'transport' | 'messages'>('grades');
   const qc = useQueryClient();
   const labels = useLookupLabels();
+  const statuses = useStatusColors();
 
   const gradesQuery = useQuery({
     queryKey: ['parentGrades', child.id],
@@ -115,7 +101,7 @@ function ChildDetail({ child }: { child: ChildSummary }) {
                 <thead><tr>{['عنوان', 'مبلغ', 'سررسید', 'وضعیت', 'پرداخت‌شده'].map((h) => <th key={h} scope="col" className="border-b border-slate-200 px-4 py-3 text-[11px] font-bold text-slate-400 dark:border-white/10">{h}</th>)}</tr></thead>
                 <tbody>
                   {(ledgerQuery.data?.data?.invoices ?? []).map((inv) => {
-                    const stColor = INVOICE_STATUS_COLOR[inv.status] ?? 'blue';
+                    const stColor = statuses.invoiceStatuses[inv.status] ?? 'blue';
                     const stLabel = labels?.invoiceStatuses[inv.status] ?? inv.status;
                     return (
                       <tr key={inv.id} className="border-b border-slate-100 last:border-none dark:border-white/5">
@@ -266,6 +252,7 @@ function AppointmentsTab() {
   const role = useAppSelector((s) => s.auth.user?.role);
   const isParent = role === 'parent';
   const labels = useLookupLabels();
+  const statuses = useStatusColors();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<any>({});
   const { data, isLoading } = useQuery({ queryKey: ['appointments'], queryFn: parentsApi.appointments });
@@ -299,7 +286,7 @@ function AppointmentsTab() {
       ) : (
         <div className="space-y-3">
           {rows.map((a: Appointment) => {
-            const stColor = APPOINTMENT_STATUS_COLOR[a.status] ?? 'amber';
+            const stColor = statuses.appointmentStatuses[a.status] ?? 'amber';
             const stLabel = labels?.appointmentStatuses[a.status] ?? a.status;
             return (
               <Card key={a.id} className="flex flex-wrap items-center gap-3 p-4">
@@ -345,7 +332,7 @@ function AppointmentsTab() {
               <option value="">هر معلمی</option>
               {(teachersQuery.data?.data ?? []).map((t) => <option key={t.id} value={t.id}>{t.User?.firstName} {t.User?.lastName} — {t.specialization}</option>)}
             </select></label>
-          <label className="block text-xs font-bold text-slate-500">زمان<input type="datetime-local" className="input mt-1.5" value={form.dateTime ?? ''} onChange={(e) => setForm({ ...form, dateTime: e.target.value })} /></label>
+          <label className="block text-xs font-bold text-slate-500">زمان<JalaliDateTimeField className="mt-1.5" value={form.dateTime ?? ''} onChange={(v) => setForm({ ...form, dateTime: v })} /></label>
           <label className="block text-xs font-bold text-slate-500">موضوع<input className="input mt-1.5" value={form.topic ?? ''} onChange={(e) => setForm({ ...form, topic: e.target.value })} placeholder="مثلاً بررسی وضعیت تحصیلی" /></label>
           <label className="block text-xs font-bold text-slate-500">توضیحات<textarea className="input mt-1.5" rows={2} value={form.notes ?? ''} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
           <div className="flex justify-end gap-2 border-t border-slate-200 pt-4 dark:border-white/10">

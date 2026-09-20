@@ -4,6 +4,7 @@ import { articlesApi } from '@/api/articles';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { JalaliDateTimeField } from '@/components/ui/JalaliDatePicker';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -13,19 +14,13 @@ import { useToast } from '@/components/ui/Toast';
 import { Icon } from '@/components/icons/Icon';
 import { useAppSelector } from '@/store/hooks';
 import { useLookupLabels } from '@/hooks/useLabels';
+import { useStatusColors } from '@/hooks/useStatusColors';
 import type { Article, ArticleBlock } from '@/types';
 import clsx from 'clsx';
 
-// Badge color + filter-tab labels per article status. The Persian label for
-// each ARTICLE row itself comes from the backend (`a.statusLabel`); only the
-// filter tabs and badge colors stay client-side (pure UI concerns).
-const STATUS_COLOR: Record<string, 'gray' | 'blue' | 'green' | 'amber'> = {
-  draft: 'gray',
-  published: 'green',
-  scheduled: 'amber',
-  archived: 'gray',
-};
-
+// Filter-tab labels per article status. The Persian label for each ARTICLE row
+// comes from the backend (`a.statusLabel`); the badge colors come from the
+// `useStatusColors()` lookup (`statuses.articleStatuses`).
 const STATUS_FILTERS: { value: string; label: string }[] = [
   { value: '', label: 'همه' },
   { value: 'draft', label: 'پیش‌نویس' },
@@ -354,7 +349,7 @@ function EditorModal({ article, onClose }: { article: Article | null; onClose: (
         </div>
         {status === 'scheduled' && (
           <label className="block text-xs font-bold text-slate-500">زمان انتشار
-            <input type="datetime-local" className="input mt-1.5" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} />
+            <JalaliDateTimeField className="mt-1.5" value={scheduledAt} onChange={setScheduledAt} />
           </label>
         )}
         <input className="input w-full" value={coverImage} onChange={(e) => setCoverImage(e.target.value)} placeholder="آدرس تصویر جلد (اختیاری)" />
@@ -459,6 +454,7 @@ export default function Articles() {
   const [reading, setReading] = useState<Article | null>(null);
   const [editing, setEditing] = useState<Article | null | 'new'>(null);
   const [delId, setDelId] = useState<number | null>(null);
+  const statuses = useStatusColors();
 
   const { data, isLoading } = useQuery({
     queryKey: ['articles', view, filter, tab, categoryFilter, q],
@@ -575,7 +571,7 @@ export default function Articles() {
             <thead><tr>{['عنوان', 'دسته', 'بازدید', 'وضعیت', 'عملیات'].map((h) => <th key={h} scope="col" className="border-b border-slate-200 px-4 py-3 text-[11px] font-bold text-slate-400 dark:border-white/10">{h}</th>)}</tr></thead>
             <tbody>
               {rows.map((a) => {
-                const st = { label: a.statusLabel ?? a.status, color: STATUS_COLOR[a.status] ?? 'gray' };
+                const st = { label: a.statusLabel ?? a.status, color: statuses.articleStatuses[a.status] ?? 'gray' };
                 return (
                   <tr key={a.id} className="border-b border-slate-100 last:border-none dark:border-white/5">
                     <td className="max-w-[280px] truncate px-4 py-3 text-sm font-bold">{a.title}</td>

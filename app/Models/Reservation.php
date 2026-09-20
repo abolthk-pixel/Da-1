@@ -10,6 +10,10 @@ class Reservation extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'book_id', 'student_id', 'status', 'reserved_at', 'expires_at',
+    ];
+
     protected $casts = [
         'reserved_at' => 'datetime',
         'expires_at' => 'datetime',

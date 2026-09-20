@@ -8,6 +8,10 @@ class ArticleReaction extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'article_id', 'user_id', 'reaction',
+    ];
+
     protected $casts = [
         'created_at' => 'datetime',
     ];

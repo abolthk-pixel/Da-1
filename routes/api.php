@@ -564,4 +564,14 @@ Route::middleware('throttle:api')->group(function () {
     });
 });
 
+/*
+|--------------------------------------------------------------------------
+| Chess platform (Games Hub) — routes/chess.php
+|--------------------------------------------------------------------------
+| Loaded here so the routes inherit the /api prefix and api middleware
+| group like every other API route. Each chess route applies its own
+| auth/permission/throttle middleware (see routes/chess.php).
+*/
+require __DIR__.'/chess.php';
+
 

@@ -22,7 +22,8 @@ type IconName =
   | 'wallet' | 'refresh' | 'heart' | 'home' | 'play' | 'pause' | 'save' | 'print'
   | 'tag' | 'external' | 'trophy' | 'dots' | 'minus' | 'mic' | 'volume' | 'volumeOff'
   | 'pin' | 'archive' | 'forward' | 'reply' | 'ban' | 'flag' | 'sticker' | 'gif'
-  | 'poll' | 'schedule' | 'saved' | 'mute' | 'chevronsUp' | 'chevronUp' | 'arrowDown' | 'usersAdd' | 'logout2' | 'crown' | 'checks' | 'pencil' | 'paperclip';
+  | 'poll' | 'schedule' | 'saved' | 'mute' | 'chevronsUp' | 'chevronUp' | 'arrowDown' | 'usersAdd' | 'logout2' | 'crown' | 'checks' | 'pencil' | 'paperclip'
+  | 'chess' | 'gamepad' | 'swap' | 'timer' | 'flip';
 
 const PATHS: Record<IconName, string> = {
   dashboard: 'M3 13h8V3H3v10Zm0 8h8v-6H3v6Zm10 0h8V11h-8v10Zm0-18v6h8V3h-8Z',
@@ -126,6 +127,11 @@ const PATHS: Record<IconName, string> = {
   checks: 'm2 13 4.5 4.5L14.5 9M9.5 13 14 17.5 22 9',
   pencil: 'M12 20.5h8.5M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',
   paperclip: 'm21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48',
+  chess: 'M8.5 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM8.5 2V1M8.5 4V2M8.5 11v2M8.5 13h-3l-1 7h8l-1-7h-3ZM7 20l-.5 2.5h4L10 20M12 4.5 11 7h2l-1-2.5ZM8.5 11l-1.5 2h3L8.5 11Z',
+  gamepad: 'M9 10h2M10 9v2M6.5 11.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM17.5 11.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM6 5h12a5 5 0 0 1 5 5v5a4 4 0 0 1-6.9 2.8L14 15h-4l-2.1 2.8A4 4 0 0 1 1 15v-5a5 5 0 0 1 5-5Z',
+  swap: 'M4 9h13M13 5.5 16.5 9 13 12.5M20 15H7M11 11.5 7.5 15 11 18.5',
+  timer: 'M12 22a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17ZM12 7.5V12l3 2M10 2.5h4',
+  flip: 'm9 7 3-3 3 3M12 4v16M12 20l-3-3M12 20l3-3',
 };
 
 interface IconProps extends SVGProps<SVGSVGElement> {

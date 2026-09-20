@@ -9,15 +9,21 @@ class Exam extends BaseModel
 {
     protected $table = 'exams';
 
+    protected $fillable = [
+        'term_id', 'title', 'description', 'class_id', 'subject_id',
+        'exam_type', 'exam_date', 'start_time', 'end_time',
+        'duration_minutes', 'max_marks', 'weight', 'status', 'created_by',
+    ];
+
     /** Serialized as `examTypeLabel` / `statusLabel` (camelized) on every exam payload. */
     protected $appends = ['exam_type_label', 'status_label'];
 
-    public function getExamTypeLabelAttribute(): string
+    public function getExamTypeLabelAttribute(): ?string
     {
         return Constants::EXAM_TYPE_LABEL[$this->exam_type] ?? $this->exam_type;
     }
 
-    public function getStatusLabelAttribute(): string
+    public function getStatusLabelAttribute(): ?string
     {
         return Constants::EXAM_STATUS_LABEL[$this->status] ?? $this->status;
     }

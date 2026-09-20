@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatDate } from '@/utils/formatDateTime';
 import { academicApi } from '@/api/academic';
 import { classesApi } from '@/api/classes';
 import { subjectsApi } from '@/api/subjects';
 import { meApi } from '@/api/me';
 import { parentsApi } from '@/api/parents';
 import { PageHeader } from '@/components/ui/PageHeader';
+import JalaliDatePicker, { JalaliDateRangePicker } from '@/components/ui/JalaliDatePicker';
 import { StatCard } from '@/components/ui/StatCard';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -20,18 +23,15 @@ import { Icon } from '@/components/icons/Icon';
 import { useAppSelector } from '@/store/hooks';
 import type { Exam, ReportCard } from '@/types';
 import { scoreError } from '@/constants/academic';
+import { EXAM_STATUS_BADGE } from '@/constants/examStatus';
 import { useLookupLabels } from '@/hooks/useLabels';
-import clsx from 'clsx';
 
-// Badge color per exam status — a UI concern, so it stays client-side while
-// the Persian label itself comes from the backend (`exam.statusLabel`).
-const STATUS_COLOR: Record<string, 'gray' | 'blue' | 'green' | 'amber'> = {
-  draft: 'gray',
-  published: 'blue',
-  in_progress: 'amber',
-  graded: 'amber',
-  finalized: 'green',
+/** "HH:MM[:SS]" → Persian digits (minutes only); empty → ''. */
+const faTimeOf = (v?: string | null) => {
+  const m = /^(\d{1,2}):(\d{2})/.exec(v ?? '');
+  return m ? `${m[1]}:${m[2]}`.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]) : '';
 };
+import clsx from 'clsx';
 
 function Tabs({ tabs, active, onChange }: { tabs: { key: string; label: string }[]; active: string; onChange: (k: string) => void }) {
   return (
@@ -77,15 +77,26 @@ function TermsTab() {
         <h2 className="font-extrabold">سال‌های تحصیلی</h2>
         <Button size="sm" onClick={() => setOpen(true)}><Icon name="plus" size={15} />سال جدید</Button>
       </div>
-      {isLoading ? <TableSkeleton cols={4} /> : (
+      {isLoading ? <TableSkeleton cols={3} /> : (
         <table className="w-full text-right">
-          <thead><tr>{['نام', 'شروع', 'پایان', 'وضعیت', ''].map((h) => <th key={h} scope="col" className="border-b border-slate-200 dark:border-white/10 px-4 py-3 text-[11px] font-bold text-slate-400">{h}</th>)}</tr></thead>
+          <thead><tr>{['نام', 'بازه', 'وضعیت', ''].map((h) => <th key={h} scope="col" className="border-b border-slate-200 dark:border-white/10 px-4 py-3 text-[11px] font-bold text-slate-400">{h}</th>)}</tr></thead>
           <tbody>
             {(data?.data ?? []).map((t) => (
               <tr key={t.id} className="border-b border-slate-100 dark:border-white/5 last:border-none">
                 <td className="px-4 py-3 text-sm font-bold">{t.name}</td>
-                <td className="num px-4 py-3 text-sm">{t.startDate}</td>
-                <td className="num px-4 py-3 text-sm">{t.endDate}</td>
+                <td className="num px-4 py-3 text-sm">
+                  {t.startDate ? (
+                    <>
+                      {formatDate(t.startDate)}
+                      {t.endDate && (
+                        <>
+                          <span className="mx-1.5 text-slate-400">تا</span>
+                          {formatDate(t.endDate)}
+                        </>
+                      )}
+                    </>
+                  ) : t.endDate ? formatDate(t.endDate) : '—'}
+                </td>
                 <td className="px-4 py-3">{t.isActive ? <Badge color="green">فعال</Badge> : <Badge color="gray">غیرفعال</Badge>}</td>
                 <td className="px-4 py-3">
                   {!t.isActive && (
@@ -102,10 +113,14 @@ function TermsTab() {
           <label className="block text-xs font-bold text-slate-500">نام<span className="text-red-500">*</span>
             <input className="input mt-1.5" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="مثلاً سال تحصیلی ۱۴۰۴-۱۴۰۵" />
           </label>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block text-xs font-bold text-slate-500">شروع<input type="date" className="input mt-1.5" value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} /></label>
-            <label className="block text-xs font-bold text-slate-500">پایان<input type="date" className="input mt-1.5" value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} /></label>
-          </div>
+          <label className="block text-xs font-bold text-slate-500">بازهٔ سال تحصیلی
+            <JalaliDateRangePicker
+              className="mt-1.5"
+              start={form.startDate}
+              end={form.endDate}
+              onChange={(s, e) => setForm({ ...form, startDate: s, endDate: e })}
+            />
+          </label>
           <div className="flex justify-end gap-2 border-t border-slate-200 dark:border-white/10 pt-4">
             <Button variant="secondary" onClick={() => setOpen(false)}>انصراف</Button>
             <Button onClick={() => create.mutate(form as any)} loading={create.isPending}>ثبت</Button>
@@ -117,7 +132,7 @@ function TermsTab() {
 }
 
 /* ---------------- Exam list + management ---------------- */
-function ExamListTab() {
+function ExamListTab({ initialEdit, onConsumed }: { initialEdit?: Partial<Exam> | null; onConsumed?: () => void }) {
   const toast = useToast();
   const qc = useQueryClient();
   const role = useAppSelector((s) => s.auth.user?.role);
@@ -127,6 +142,18 @@ function ExamListTab() {
   const [delId, setDelId] = useState<number | null>(null);
   const [form, setForm] = useState<Partial<Exam>>({});
 
+  // Deep-link from the Calendar («ویرایش آزمون» on an exam chip): open the
+  // edit modal prefilled with the handed-over exam, then consume the request
+  // so switching tabs later never re-opens it.
+  useEffect(() => {
+    if (initialEdit?.id) {
+      setForm(initialEdit);
+      setOpen(true);
+      onConsumed?.();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const labels = useLookupLabels();
   const { data: exams, isLoading } = useQuery({ queryKey: ['exams'], queryFn: () => academicApi.exams({ limit: 50 }) });
   const termsQuery = useQuery({ queryKey: ['terms'], queryFn: academicApi.terms });
@@ -135,22 +162,22 @@ function ExamListTab() {
 
   const save = useMutation({
     mutationFn: (payload: Partial<Exam>) => (form.id ? academicApi.updateExam(form.id, payload) : academicApi.createExam(payload)),
-    onSuccess: () => { toast.show(form.id ? 'آزمون به‌روزرسانی شد' : 'آزمون ایجاد شد'); setOpen(false); setForm({}); qc.invalidateQueries({ queryKey: ['exams'] }); },
+    onSuccess: () => { toast.show(form.id ? 'آزمون به‌روزرسانی شد' : 'آزمون ایجاد شد'); setOpen(false); setForm({}); qc.invalidateQueries({ queryKey: ['exams'] }); qc.invalidateQueries({ queryKey: ['calendar-exams'] }); },
     onError: (e: any) => toast.show(e?.response?.data?.message || 'خطا', 'error'),
   });
   const publish = useMutation({
     mutationFn: academicApi.publishExam,
-    onSuccess: () => { toast.show('آزمون منتشر شد'); qc.invalidateQueries({ queryKey: ['exams'] }); },
+    onSuccess: () => { toast.show('آزمون منتشر شد'); qc.invalidateQueries({ queryKey: ['exams'] }); qc.invalidateQueries({ queryKey: ['calendar-exams'] }); },
     onError: (e: any) => toast.show(e?.response?.data?.message || 'خطا', 'error'),
   });
   const finalize = useMutation({
     mutationFn: academicApi.finalizeExam,
-    onSuccess: () => { toast.show('نتایج نهایی شد'); qc.invalidateQueries({ queryKey: ['exams'] }); },
+    onSuccess: () => { toast.show('نتایج نهایی شد'); qc.invalidateQueries({ queryKey: ['exams'] }); qc.invalidateQueries({ queryKey: ['calendar-exams'] }); },
     onError: (e: any) => toast.show(e?.response?.data?.message || 'خطا', 'error'),
   });
   const remove = useMutation({
     mutationFn: academicApi.deleteExam,
-    onSuccess: () => { toast.show('آزمون حذف شد'); setDelId(null); qc.invalidateQueries({ queryKey: ['exams'] }); },
+    onSuccess: () => { toast.show('آزمون حذف شد'); setDelId(null); qc.invalidateQueries({ queryKey: ['exams'] }); qc.invalidateQueries({ queryKey: ['calendar-exams'] }); },
     onError: (e: any) => toast.show(e?.response?.data?.message || 'خطا', 'error'),
   });
 
@@ -158,7 +185,7 @@ function ExamListTab() {
   return (
     <>
       <div className="mb-4 flex justify-end">
-        {canEdit && <Button onClick={() => { setForm({}); setOpen(true); }}><Icon name="plus" size={16} />آزمون جدید</Button>}
+        {canEdit && <Button onClick={() => { setForm({ examType: 'midterm' }); setOpen(true); }}><Icon name="plus" size={16} />آزمون جدید</Button>}
       </div>
       <Card className="overflow-hidden">
         {isLoading ? <TableSkeleton cols={6} /> : rows.length === 0 ? (
@@ -166,17 +193,25 @@ function ExamListTab() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-right">
-              <thead><tr>{['عنوان', 'کلاس', 'درس', 'نوع', 'تاریخ', 'وضعیت', 'عملیات'].map((h) => <th key={h} scope="col" className="whitespace-nowrap border-b border-slate-200 dark:border-white/10 px-4 py-3 text-[11px] font-bold text-slate-400">{h}</th>)}</tr></thead>
+              <thead><tr>{['عنوان', 'کلاس', 'درس', 'نوع', 'تاریخ و ساعت', 'وضعیت', 'عملیات'].map((h) => <th key={h} scope="col" className="whitespace-nowrap border-b border-slate-200 dark:border-white/10 px-4 py-3 text-[11px] font-bold text-slate-400">{h}</th>)}</tr></thead>
               <tbody>
                 {rows.map((exam) => {
-                  const st = { label: exam.statusLabel ?? exam.status, color: STATUS_COLOR[exam.status] ?? 'gray' };
+                  const st = { label: exam.statusLabel ?? exam.status, color: EXAM_STATUS_BADGE[exam.status] ?? 'gray' };
                   return (
                     <tr key={exam.id} className="border-b border-slate-100 dark:border-white/5 last:border-none hover:bg-slate-50 dark:hover:bg-white/5">
                       <td className="px-4 py-3 text-sm font-bold">{exam.title}</td>
                       <td className="px-4 py-3 text-sm">{exam.Class?.className ?? '—'}</td>
                       <td className="px-4 py-3 text-sm">{exam.Subject?.subjectName ?? '—'}</td>
                       <td className="px-4 py-3 text-xs text-slate-400">{exam.examTypeLabel ?? exam.examType}</td>
-                      <td className="num px-4 py-3 text-sm">{exam.examDate}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-sm">
+                        <span className="num">{formatDate(exam.examDate)}</span>
+                        {exam.startTime && (
+                          <span className="num mr-2 text-[11px] text-slate-400">
+                            • {faTimeOf(exam.startTime)}
+                            {exam.endTime ? ` تا ${faTimeOf(exam.endTime)}` : ''}
+                          </span>
+                        )}
+                      </td>
                       <td className="px-4 py-3"><Badge color={st.color}>{st.label}</Badge></td>
                       <td className="px-4 py-3">
                         <div className="flex gap-1">
@@ -230,12 +265,21 @@ function ExamListTab() {
               <option value="">انتخاب کنید</option>
               {(subjectsQuery.data?.data ?? []).map((s) => <option key={s.id} value={s.id}>{s.subjectName}</option>)}
             </select></label>
-          <label className="block text-xs font-bold text-slate-500">تاریخ برگزاری<span className="text-red-500">*</span>
-            <input type="date" className="input mt-1.5" value={form.examDate ?? ''} onChange={(e) => setForm({ ...form, examDate: e.target.value })} /></label>
-          <div className="grid grid-cols-3 gap-3">
-            <label className="block text-xs font-bold text-slate-500">نمره کل<NumInput className="input mt-1.5" value={form.maxMarks ?? 20} onChange={(e) => setForm({ ...form, maxMarks: Number(e.target.value) })} /></label>
-            <label className="block text-xs font-bold text-slate-500">مدت (دقیقه)<NumInput className="input mt-1.5" value={form.durationMinutes ?? 90} onChange={(e) => setForm({ ...form, durationMinutes: Number(e.target.value) })} /></label>
-            <label className="block text-xs font-bold text-slate-500">ضریب ٪<NumInput className="input mt-1.5" value={form.weight ?? 100} onChange={(e) => setForm({ ...form, weight: Number(e.target.value) })} /></label>
+          <div className="grid grid-cols-2 gap-3 sm:col-span-2 lg:grid-cols-4">
+            <label className="block text-xs font-bold text-slate-500">تاریخ برگزاری<span className="text-red-500">*</span>
+              <JalaliDatePicker className="mt-1.5" value={form.examDate ?? ''} onChange={(v) => setForm({ ...form, examDate: v })} /></label>
+            <label className="block text-xs font-bold text-slate-500">ساعت شروع
+              <JalaliDatePicker timeOnly className="mt-1.5" time={form.startTime ?? ''} onTimeChange={(t) => setForm({ ...form, startTime: t })} /></label>
+            <label className="block text-xs font-bold text-slate-500">ساعت پایان
+              <JalaliDatePicker timeOnly className="mt-1.5" time={form.endTime ?? ''} onTimeChange={(t) => setForm({ ...form, endTime: t })} /></label>
+            <label className="block text-xs font-bold text-slate-500">مدت (دقیقه)
+              <NumInput className="input mt-1.5" value={form.durationMinutes ?? 90} onChange={(e) => setForm({ ...form, durationMinutes: Number(e.target.value) })} /></label>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:col-span-2">
+            <label className="block text-xs font-bold text-slate-500">نمره کل
+              <NumInput className="input mt-1.5" value={form.maxMarks ?? 20} onChange={(e) => setForm({ ...form, maxMarks: Number(e.target.value) })} /></label>
+            <label className="block text-xs font-bold text-slate-500">ضریب ٪
+              <NumInput className="input mt-1.5" value={form.weight ?? 100} onChange={(e) => setForm({ ...form, weight: Number(e.target.value) })} /></label>
           </div>
         </div>
         <div className="mt-6 flex justify-end gap-2 border-t border-slate-200 dark:border-white/10 pt-4">
@@ -662,7 +706,19 @@ function AnalyticsTab() {
 }
 
 export default function Exams() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [tab, setTab] = useState('exams');
+  // If we arrived via the Calendar's «ویرایش آزمون», hold the exam to hand to
+  // ExamListTab on its first mount, then scrub it from the history state so a
+  // later tab round-trip never re-opens the form.
+  const [editRequest, setEditRequest] = useState<Partial<Exam> | null>(
+    () => (location.state as { editExam?: Partial<Exam> } | null)?.editExam ?? null,
+  );
+  useEffect(() => {
+    if (location.state?.editExam) navigate(location.pathname, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div>
       <PageHeader title="آزمون‌ها و ارزیابی" subtitle="برنامه‌ریزی آزمون، ثبت نمره، کارنامه، رتبه‌بندی و تحلیل عملکرد" />
@@ -677,7 +733,7 @@ export default function Exams() {
         active={tab}
         onChange={setTab}
       />
-      {tab === 'exams' && <ExamListTab />}
+      {tab === 'exams' && <ExamListTab initialEdit={editRequest} onConsumed={() => setEditRequest(null)} />}
       {tab === 'report' && <ReportCardTab />}
       {tab === 'rankings' && <RankingsTab />}
       {tab === 'analytics' && <AnalyticsTab />}

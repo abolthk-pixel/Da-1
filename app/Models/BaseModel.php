@@ -8,6 +8,8 @@ abstract class BaseModel extends Model
 {
     use Concerns\CamelCaseSerialization;
 
-    /** Guarded by default; controllers whitelist fields explicitly. */
-    protected $guarded = [];
+    /**
+     * All child models must define their own $fillable array.
+     * This ensures mass-assignment protection by default.
+     */
 }

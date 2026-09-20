@@ -12,28 +12,13 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useAppSelector } from '@/store/hooks';
 import { can } from '@/constants/roles';
+import { useStatusColors } from '@/hooks/useStatusColors';
 import { formatDate } from '@/utils/formatDateTime';
 import type { Student } from '@/types';
 import { Icon } from '@/components/icons/Icon';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-
-// Badge color per student status — a UI concern; the Persian label itself
-// comes from the backend (`s.statusLabel`).
-const STUDENT_STATUS_COLOR: Record<string, 'gray' | 'blue' | 'green' | 'amber' | 'red'> = {
-  active: 'green',
-  inactive: 'red',
-  graduated: 'amber',
-};
-
-// Badge color per attendance status in the profile modal — a UI concern; the
-// Persian label comes from the backend (`a.statusLabel`).
-const ATTENDANCE_STATUS_COLOR: Record<string, 'gray' | 'blue' | 'green' | 'amber' | 'red'> = {
-  present: 'green',
-  absent: 'red',
-  leave: 'amber',
-};
 
 const studentSchema = z.object({
   firstName: z.string().min(2, 'حداقل ۲ حرف'),
@@ -132,6 +117,8 @@ export default function Students() {
     setModalOpen(true);
   }
 
+  const statuses = useStatusColors();
+
   const columns: Column<Student>[] = useMemo(() => [
     {
       key: 'name', header: 'دانش‌آموز',
@@ -149,7 +136,7 @@ export default function Students() {
     },
     { key: 'studentId', header: 'شماره', numeric: true, render: (s) => s.studentId },
     { key: 'class', header: 'کلاس', render: (s) => <Badge color="blue">{s.Class?.className}</Badge> },
-    { key: 'status', header: 'وضعیت', render: (s) => <Badge color={STUDENT_STATUS_COLOR[s.status] ?? 'gray'}>{s.statusLabel ?? s.status}</Badge> },
+    { key: 'status', header: 'وضعیت', render: (s) => <Badge color={statuses.studentStatuses[s.status] ?? 'gray'}>{s.statusLabel ?? s.status}</Badge> },
     {
       key: 'actions', header: '', render: (s) => (
         <div className="flex justify-end gap-1.5">
@@ -245,7 +232,7 @@ export default function Students() {
               <div>
                 <b className="block text-base font-extrabold">{viewing.User?.firstName} {viewing.User?.lastName}</b>
                 <span className="num text-xs text-slate-400">{viewing.studentId} · {viewing.Class?.className}</span>
-                <div className="mt-1.5"><Badge color={STUDENT_STATUS_COLOR[viewing.status] ?? 'gray'}>{viewing.statusLabel ?? viewing.status}</Badge></div>
+                <div className="mt-1.5"><Badge color={statuses.studentStatuses[viewing.status] ?? 'gray'}>{viewing.statusLabel ?? viewing.status}</Badge></div>
               </div>
             </div>
 
@@ -288,7 +275,7 @@ export default function Students() {
                     viewingAttendance.map((a) => (
                       <div key={a.id} className="flex justify-between border-b border-slate-50 dark:border-white/5 px-3 py-2 text-xs last:border-none">
                         <span className="num text-slate-500">{formatDate(a.attendanceDate)}</span>
-                        <Badge color={ATTENDANCE_STATUS_COLOR[a.status] ?? 'gray'}>{a.statusLabel ?? a.status}</Badge>
+                        <Badge color={statuses.attendanceStatuses[a.status] ?? 'gray'}>{a.statusLabel ?? a.status}</Badge>
                       </div>
                     ))
                   )}

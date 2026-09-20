@@ -13,6 +13,10 @@ class SchoolClass extends BaseModel
 {
     protected $table = 'classes';
 
+    protected $fillable = [
+        'class_name', 'grade', 'class_teacher_id', 'total_capacity',
+    ];
+
     protected $casts = [
         'grade' => 'string',
     ];

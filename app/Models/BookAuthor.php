@@ -8,6 +8,10 @@ class BookAuthor extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'name', 'bio',
+    ];
+
     protected $casts = [
         'created_at' => 'datetime',
     ];

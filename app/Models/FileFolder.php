@@ -8,6 +8,10 @@ class FileFolder extends BaseModel
 {
     protected $table = 'file_folders';
 
+    protected $fillable = [
+        'name', 'parent_id', 'created_by', 'is_trashed', 'trashed_at',
+    ];
+
     protected $casts = [
         'is_trashed' => 'boolean',
         'trashed_at' => 'datetime',

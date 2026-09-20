@@ -8,6 +8,11 @@ class Teacher extends BaseModel
 {
     protected $table = 'teachers';
 
+    protected $fillable = [
+        'user_id', 'teacher_id', 'qualification', 'experience',
+        'specialization', 'joining_date', 'status',
+    ];
+
     protected $casts = [
         'joining_date' => 'date:Y-m-d',
     ];

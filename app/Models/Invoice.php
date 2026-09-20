@@ -9,6 +9,13 @@ class Invoice extends BaseModel
 {
     protected $table = 'invoices';
 
+    protected $fillable = [
+        'invoice_no', 'student_id', 'title', 'amount', 'discount_amount',
+        'scholarship_id', 'due_date', 'status', 'is_recurring',
+        'recurring_period', 'fee_structure_id', 'academic_year',
+        'academic_term_id', 'notes', 'issued_by', 'issued_at',
+    ];
+
     protected $casts = [
         'amount' => 'string',
         'discount_amount' => 'string',

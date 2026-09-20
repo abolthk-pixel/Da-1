@@ -11,6 +11,10 @@ class BookCopy extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'book_id', 'copy_code', 'status', 'acquired_date',
+    ];
+
     protected $casts = [
         'acquired_date' => 'date:Y-m-d',
         'created_at' => 'datetime',

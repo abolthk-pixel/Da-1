@@ -8,6 +8,11 @@ class ClassTeacher extends BaseModel
 {
     protected $table = 'class_teachers';
 
+    protected $fillable = [
+        'class_id', 'teacher_id', 'role', 'subject_id', 'status',
+        'start_date', 'end_date', 'notes',
+    ];
+
     protected $casts = [
         'start_date' => 'date:Y-m-d',
         'end_date' => 'date:Y-m-d',

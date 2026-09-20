@@ -9,6 +9,11 @@ class Conversation extends BaseModel
 {
     protected $table = 'conversations';
 
+    protected $fillable = [
+        'type', 'name', 'avatar_url', 'description', 'is_public',
+        'created_by', 'source_type', 'source_id', 'settings',
+    ];
+
     protected $casts = [
         'is_public' => 'boolean',
         'settings' => 'array',

@@ -8,6 +8,10 @@ class ArticleBookmark extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'article_id', 'user_id',
+    ];
+
     protected $casts = [
         'created_at' => 'datetime',
     ];

@@ -9,6 +9,13 @@ class ConversationMessage extends BaseModel
 {
     protected $table = 'conversation_messages';
 
+    protected $fillable = [
+        'conversation_id', 'sender_id', 'reply_to_id',
+        'forwarded_from_id', 'poll_id', 'client_key', 'kind',
+        'content', 'attachments', 'is_edited', 'silent',
+        'scheduled_for', 'deleted_for_user_id', 'deleted_at',
+    ];
+
     protected $casts = [
         'attachments' => 'array',
         'is_edited' => 'boolean',

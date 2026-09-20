@@ -10,6 +10,10 @@ class MediaComment extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'media_item_id', 'user_id', 'content',
+    ];
+
     protected $casts = [
         'created_at' => 'datetime',
     ];

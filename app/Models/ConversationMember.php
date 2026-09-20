@@ -10,6 +10,12 @@ class ConversationMember extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'conversation_id', 'user_id', 'role', 'last_read_at', 'joined_at',
+        'is_muted', 'muted_until', 'is_archived', 'is_pinned',
+        'pin_order', 'notify_settings',
+    ];
+
     protected $casts = [
         'last_read_at' => 'datetime',
         'joined_at' => 'datetime',

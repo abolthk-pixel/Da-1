@@ -8,6 +8,11 @@ class ExamResult extends BaseModel
 {
     protected $table = 'exam_results';
 
+    protected $fillable = [
+        'exam_id', 'student_id', 'marks', 'max_marks', 'comments',
+        'is_finalized', 'finalized_by', 'finalized_at', 'graded_by',
+    ];
+
     protected $casts = [
         'marks' => 'string',
         'max_marks' => 'string',

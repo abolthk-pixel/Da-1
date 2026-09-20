@@ -8,6 +8,10 @@ class AchievementCategory extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'name', 'icon', 'color',
+    ];
+
     protected $casts = [
         'created_at' => 'datetime',
     ];

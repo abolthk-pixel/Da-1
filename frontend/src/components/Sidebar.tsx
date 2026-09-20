@@ -29,6 +29,7 @@ const NAV_ITEMS: { key: keyof typeof NAV_ACCESS; label: string; icon: IconName; 
   { key: 'files', label: 'فایل‌ها', icon: 'files', to: '/files', section: 'مدیریت' },
   { key: 'reports', label: 'گزارش‌ها', icon: 'reports', to: '/reports', section: 'مدیریت' },
   { key: 'settings', label: 'تنظیمات', icon: 'settings', to: '/settings', section: 'سیستم' },
+  { key: 'chess', label: 'سرگرمی و بازی‌ها', icon: 'gamepad', to: '/games', section: 'سیستم' },
 ];
 
 export function Sidebar() {

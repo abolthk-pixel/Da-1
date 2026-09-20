@@ -10,6 +10,10 @@ class ArticleCategory extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'name', 'slug', 'description',
+    ];
+
     protected $casts = [
         'created_at' => 'datetime',
     ];

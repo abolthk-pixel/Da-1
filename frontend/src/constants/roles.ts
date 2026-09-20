@@ -59,6 +59,7 @@ export const NAV_ACCESS: Record<string, Role[]> = {
   files: ['admin', 'teacher'],
   reports: ['admin', 'teacher'],
   settings: ['admin'],
+  chess: ['admin', 'teacher', 'student', 'parent'],
 };
 
 export const ROLE_LABEL: Record<Role, string> = {

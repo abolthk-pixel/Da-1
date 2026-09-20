@@ -8,6 +8,11 @@ class Appointment extends BaseModel
 {
     protected $table = 'appointments';
 
+    protected $fillable = [
+        'parent_id', 'student_id', 'teacher_id', 'date_time',
+        'duration_minutes', 'topic', 'notes', 'status', 'created_by',
+    ];
+
     protected $casts = [
         'date_time' => 'datetime',
         'duration_minutes' => 'integer',

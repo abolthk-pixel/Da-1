@@ -10,6 +10,11 @@ class MaintenanceRecord extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'bus_id', 'date', 'type', 'cost', 'description',
+        'odometer', 'next_due_date',
+    ];
+
     protected $casts = [
         'date' => 'date:Y-m-d',
         'cost' => 'string',

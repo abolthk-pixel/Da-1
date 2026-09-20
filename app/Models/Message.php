@@ -8,6 +8,11 @@ class Message extends BaseModel
 {
     protected $table = 'messages';
 
+    protected $fillable = [
+        'sender_id', 'recipient_id', 'subject', 'content',
+        'attachment_url', 'is_read',
+    ];
+
     protected $casts = [
         'is_read' => 'boolean',
     ];

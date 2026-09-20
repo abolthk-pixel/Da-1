@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, PieChart, Pie, Cell, Legend, LineChart, Line,
 } from 'recharts';
+import { formatDate } from '@/utils/formatDateTime';
 import { reportsApi } from '@/api/reports';
 import { classesApi } from '@/api/classes';
 import { subjectsApi } from '@/api/subjects';
@@ -182,7 +183,7 @@ function AcademicTab() {
             { key: 'student', header: 'دانش‌آموز', render: (r) => r.studentName || '—' },
             { key: 'marks', header: 'نمره', numeric: true, render: (r) => `${r.marks.toLocaleString('fa-IR')} از ${r.maxMarks.toLocaleString('fa-IR')}` },
             { key: 'pct', header: 'درصد', numeric: true, render: (r) => pct(r.percentage) },
-            { key: 'date', header: 'تاریخ', render: (r) => r.examDate || '—' },
+            { key: 'date', header: 'تاریخ', render: (r) => (r.examDate ? formatDate(r.examDate) : '—') },
           ]}
           rows={examRows}
           keyExtractor={(r) => r.examResultId}

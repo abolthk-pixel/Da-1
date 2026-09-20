@@ -9,10 +9,16 @@ class Student extends BaseModel
 {
     protected $table = 'students';
 
+    protected $fillable = [
+        'user_id', 'student_id', 'date_of_birth', 'gender', 'address',
+        'city', 'state', 'zip_code', 'parent_id', 'parent_name',
+        'parent_phone', 'class_id', 'enrollment_date', 'status',
+    ];
+
     /** Serialized as `statusLabel` (camelized) on every student payload. */
     protected $appends = ['status_label'];
 
-    public function getStatusLabelAttribute(): string
+    public function getStatusLabelAttribute(): ?string
     {
         return Constants::STUDENT_STATUS_LABEL[$this->status] ?? $this->status;
     }

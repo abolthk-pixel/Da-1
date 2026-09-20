@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatDate } from '@/utils/formatDateTime';
 import { classesApi } from '@/api/classes';
 import { attendanceApi } from '@/api/attendance';
 import { studentsApi } from '@/api/students';
@@ -11,18 +12,23 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/Toast';
 import { Icon } from '@/components/icons/Icon';
 import { useAppSelector } from '@/store/hooks';
+import { useStatusColors } from '@/hooks/useStatusColors';
+import type { AttendanceRecord } from '@/types';
 import clsx from 'clsx';
 
-type Status = 'present' | 'absent' | 'leave';
+// Mirrors AttendanceRecord['status'] (the backend attendanceStatuses keys).
+type Status = AttendanceRecord['status'];
 // The Persian label for each ATTENDANCE RECORD comes from the backend
-// (`r.statusLabel`). This list is only the static UI chrome — the summary
-// legend and the marking buttons, which iterate status KEYS, not records.
+// (`r.statusLabel`). STATUS_OPTIONS is only the static UI chrome — the
+// summary legend and the marking buttons, which iterate status KEYS, not
+// records — and badge colors come from `useStatusColors().attendanceStatuses`.
 const STATUS_OPTIONS: { value: Status; label: string }[] = [
   { value: 'present', label: 'حاضر' },
   { value: 'absent', label: 'غایب' },
   { value: 'leave', label: 'مرخصی' },
 ];
-const STATUS_BADGE: Record<Status, 'green' | 'red' | 'amber'> = { present: 'green', absent: 'red', leave: 'amber' };
+// Solid classes for the active marking button (UI chrome only — not a
+// status→Badge-color map, so it stays local to this page).
 const STATUS_ACTIVE_CLASS: Record<Status, string> = {
   present: 'bg-emerald-600 text-white',
   absent: 'bg-red-600 text-white',
@@ -35,6 +41,7 @@ const STATUS_ACTIVE_CLASS: Record<Status, string> = {
  * component (Marker) only ever rendered for admin/teacher. */
 function MyAttendance() {
   const { data, isLoading } = useQuery({ queryKey: ['me', 'attendance'], queryFn: meApi.attendance });
+  const statuses = useStatusColors();
   const records = data?.data.records ?? [];
   const rate = data?.data.rate ?? 0;
 
@@ -54,8 +61,8 @@ function MyAttendance() {
           <EmptyState icon={<Icon name="attendance" size={32} />} title="سابقه‌ای ثبت نشده" />
         ) : records.map((r: any) => (
           <div key={r.id} className="mb-2 flex items-center justify-between rounded-lg bg-slate-50 dark:bg-white/5 px-3.5 py-2.5">
-            <span className="num text-xs text-slate-500">{r.attendanceDate}</span>
-            <Badge color={STATUS_BADGE[r.status as Status]}>{r.statusLabel ?? r.status}</Badge>
+            <span className="num text-xs text-slate-500">{formatDate(r.attendanceDate)}</span>
+            <Badge color={statuses.attendanceStatuses[r.status as Status] ?? 'gray'}>{r.statusLabel ?? r.status}</Badge>
           </div>
         ))}
       </Card>
@@ -65,6 +72,7 @@ function MyAttendance() {
 
 function ParentAttendance() {
   const [childId, setChildId] = useState<number | ''>('');
+  const statuses = useStatusColors();
   const childrenQuery = useQuery({ queryKey: ['me', 'children'], queryFn: meApi.children });
   const attQuery = useQuery({
     queryKey: ['studentAttendance', childId],
@@ -91,8 +99,8 @@ function ParentAttendance() {
           <EmptyState icon={<Icon name="attendance" size={32} />} title="سابقه‌ای ثبت نشده" />
         ) : records.map((r: any) => (
           <div key={r.id} className="mb-2 flex items-center justify-between rounded-lg bg-slate-50 dark:bg-white/5 px-3.5 py-2.5">
-            <span className="num text-xs text-slate-500">{r.attendanceDate}</span>
-            <Badge color={STATUS_BADGE[r.status as Status]}>{r.statusLabel ?? r.status}</Badge>
+            <span className="num text-xs text-slate-500">{formatDate(r.attendanceDate)}</span>
+            <Badge color={statuses.attendanceStatuses[r.status as Status] ?? 'gray'}>{r.statusLabel ?? r.status}</Badge>
           </div>
         ))}
       </Card>

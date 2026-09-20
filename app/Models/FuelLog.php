@@ -10,6 +10,10 @@ class FuelLog extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'bus_id', 'date', 'liters', 'cost', 'odometer', 'station',
+    ];
+
     protected $casts = [
         'date' => 'date:Y-m-d',
         'liters' => 'string',

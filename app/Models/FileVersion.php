@@ -8,6 +8,10 @@ class FileVersion extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'file_item_id', 'version', 'url', 'size_bytes', 'uploaded_by',
+    ];
+
     protected $casts = [
         'size_bytes' => 'integer',
         'created_at' => 'datetime',

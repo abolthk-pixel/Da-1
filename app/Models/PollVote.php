@@ -8,6 +8,10 @@ class PollVote extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'poll_id', 'option_id', 'user_id',
+    ];
+
     protected $casts = [
         'created_at' => 'datetime',
     ];

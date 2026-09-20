@@ -10,6 +10,10 @@ class ConversationPinnedMessage extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'conversation_id', 'message_id', 'pinned_by',
+    ];
+
     protected $casts = [
         'created_at' => 'datetime',
     ];

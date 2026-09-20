@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import JalaliDatePicker from '@/components/ui/JalaliDatePicker';
 import { NumInput } from '@/components/ui/NumInput';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -17,12 +18,15 @@ import { useAppSelector } from '@/store/hooks';
 import { can } from '@/constants/roles';
 import { scoreError } from '@/constants/academic';
 import { useLookupLabels } from '@/hooks/useLabels';
+import { useStatusColors } from '@/hooks/useStatusColors';
+import type { SubmissionStatus } from '@/constants/statusColors';
 
 export default function Assignments() {
   const role = useAppSelector((s) => s.auth.user?.role) ?? null;
   const toast = useToast();
   const qc = useQueryClient();
   const labels = useLookupLabels();
+  const statuses = useStatusColors();
   // Default «مبنای ارزیابی» for assignment grading (backend BASIS_BY_ASSESSMENT
   // for 'assignment') — shown until the teacher picks an explicit reason.
   const assignmentBasisDefault = labels?.assessmentBasis.assignment ?? '';
@@ -148,10 +152,14 @@ export default function Assignments() {
             </label>
           </div>
           <label className="block text-xs font-bold text-slate-500">مهلت ارسال
-            <div className="mt-1.5 grid grid-cols-2 gap-2">
-              <input type="date" className="input" value={form.dueDate} onChange={(e) => setForm((f) => ({ ...f, dueDate: e.target.value }))} />
-              <input type="time" className="input num" value={form.dueTime} onChange={(e) => setForm((f) => ({ ...f, dueTime: e.target.value }))} aria-label="ساعت مهلت ارسال" />
-            </div>
+            <JalaliDatePicker
+              className="mt-1.5"
+              showTime
+              value={form.dueDate}
+              time={form.dueTime}
+              onChange={(v) => setForm((f) => ({ ...f, dueDate: v }))}
+              onTimeChange={(t) => setForm((f) => ({ ...f, dueTime: t }))}
+            />
           </label>
         </div>
         <div className="mt-6 flex justify-end gap-2 border-t border-slate-200 dark:border-white/10 pt-4">
@@ -182,7 +190,7 @@ export default function Assignments() {
                   <tr key={sub.id} className="border-b border-slate-100 dark:border-white/5 last:border-none">
                     <td className="px-3 py-2 text-sm">{sub.Student?.User?.firstName || sub.Student?.User?.lastName ? `${sub.Student?.User?.firstName ?? ''} ${sub.Student?.User?.lastName ?? ''}` : '—'}</td>
                     <td className="px-3 py-2 num text-xs text-slate-500">{sub.submissionDate ? formatDateTime(sub.submissionDate) : '—'}</td>
-                    <td className="px-3 py-2"><Badge color={sub.status === 'late' ? 'amber' : sub.status === 'submitted' ? 'green' : 'gray'}>{labels?.submissionStatuses[sub.status] ?? '—'}</Badge></td>
+                    <td className="px-3 py-2"><Badge color={statuses.submissionStatuses[sub.status as SubmissionStatus] ?? 'gray'}>{labels?.submissionStatuses[sub.status] ?? '—'}</Badge></td>
                     <td className="px-3 py-2">
                       <select
                         value={basisDrafts[sub.id] ?? sub.basis ?? assignmentBasisDefault}

@@ -8,6 +8,10 @@ class ArticleTag extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'name', 'slug',
+    ];
+
     protected $casts = [
         'created_at' => 'datetime',
     ];

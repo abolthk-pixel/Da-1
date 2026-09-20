@@ -31,6 +31,13 @@ const Achievements = lazy(() => import('@/pages/Achievements'));
 const Library = lazy(() => import('@/pages/Library'));
 const Transport = lazy(() => import('@/pages/Transport'));
 const Parents = lazy(() => import('@/pages/Parents'));
+const ChessHub = lazy(() => import('@/pages/chess/ChessHub'));
+const ChessPlay = lazy(() => import('@/pages/chess/ChessPlay'));
+const ChessHistory = lazy(() => import('@/pages/chess/ChessHistory'));
+const ChessLeaderboard = lazy(() => import('@/pages/chess/ChessLeaderboard'));
+const ChessAchievements = lazy(() => import('@/pages/chess/ChessAchievements'));
+const ChessProfile = lazy(() => import('@/pages/chess/ChessProfile'));
+const ChessReplay = lazy(() => import('@/pages/chess/ChessReplay'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 
 function PageFallback() {
@@ -72,6 +79,13 @@ export function AppRouter() {
           <Route path="/library" element={<ProtectedRoute navKey="library"><Library /></ProtectedRoute>} />
           <Route path="/transport" element={<ProtectedRoute navKey="transport"><Transport /></ProtectedRoute>} />
           <Route path="/parents" element={<ProtectedRoute navKey="parents"><Parents /></ProtectedRoute>} />
+          <Route path="/games" element={<ProtectedRoute navKey="chess"><ChessHub /></ProtectedRoute>} />
+          <Route path="/games/chess" element={<ProtectedRoute navKey="chess"><ChessPlay /></ProtectedRoute>} />
+          <Route path="/games/chess/history" element={<ProtectedRoute navKey="chess"><ChessHistory /></ProtectedRoute>} />
+          <Route path="/games/chess/leaderboard" element={<ProtectedRoute navKey="chess"><ChessLeaderboard /></ProtectedRoute>} />
+          <Route path="/games/chess/achievements" element={<ProtectedRoute navKey="chess"><ChessAchievements /></ProtectedRoute>} />
+          <Route path="/games/chess/profile" element={<ProtectedRoute navKey="chess"><ChessProfile /></ProtectedRoute>} />
+          <Route path="/games/chess/replay/:id" element={<ProtectedRoute navKey="chess"><ChessReplay /></ProtectedRoute>} />
         </Route>
 
         <Route path="/" element={<Navigate to="/dashboard" replace />} />

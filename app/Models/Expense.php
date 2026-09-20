@@ -8,6 +8,11 @@ class Expense extends BaseModel
 {
     protected $table = 'expenses';
 
+    protected $fillable = [
+        'title', 'category', 'amount', 'vendor_id', 'budget_id',
+        'expense_date', 'receipt_url', 'notes', 'paid_by',
+    ];
+
     protected $casts = [
         'amount' => 'string',
         'expense_date' => 'date:Y-m-d',

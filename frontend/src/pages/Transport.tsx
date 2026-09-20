@@ -1,5 +1,13 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatDate } from '@/utils/formatDateTime';
+import JalaliDatePicker from '@/components/ui/JalaliDatePicker';
+
+/** "HH:MM[:SS]" → Persian digits (minutes only); empty shows an em dash. */
+const faTime = (v?: string | null) => {
+  const m = /^(\d{1,2}):(\d{2})/.exec(v ?? '');
+  return m ? `${m[1]}:${m[2]}`.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]) : '—';
+};
 import { transportApi } from '@/api/transport';
 import { studentsApi } from '@/api/students';
 import { parentsApi } from '@/api/parents';
@@ -83,8 +91,8 @@ function MyTransport() {
           {r.childName && <p className="mt-1 text-xs font-bold text-slate-400">{r.childName}</p>}
           <div className="mt-3 space-y-2 text-sm">
             <p className="flex items-center gap-2 text-slate-500"><Icon name="target" size={15} className="text-secondary" /> ایستگاه سوار شدن: <b>{r.stopName ?? '—'}</b></p>
-            {r.stopTime && <p className="flex items-center gap-2 text-slate-500"><Icon name="clock" size={15} className="text-secondary" /> ساعت در ایستگاه: <b className="num">{r.stopTime}</b></p>}
-            <p className="flex items-center gap-2 text-slate-500"><Icon name="bus" size={15} className="text-secondary" /> حرکت: <b className="num">{r.startTime ?? '—'}</b></p>
+            {r.stopTime && <p className="flex items-center gap-2 text-slate-500"><Icon name="clock" size={15} className="text-secondary" /> ساعت در ایستگاه: <b className="num">{faTime(r.stopTime)}</b></p>}
+            <p className="flex items-center gap-2 text-slate-500"><Icon name="bus" size={15} className="text-secondary" /> حرکت: <b className="num">{faTime(r.startTime)}</b></p>
           </div>
         </Card>
       ))}
@@ -254,7 +262,7 @@ function RoutesTab() {
                 <div>
                   <h3 className="font-extrabold">{r.name}</h3>
                   <p className="text-xs text-slate-400">
-                    {r.Bus ? `اتوبوس ${r.Bus.busNumber}` : 'بدون اتوبوس'} {r.Driver ? `• راننده: ${r.Driver.name}` : ''} {r.startTime ? `• ${r.startTime} تا ${r.endTime ?? '—'}` : ''}
+                    {r.Bus ? `اتوبوس ${r.Bus.busNumber}` : 'بدون اتوبوس'} {r.Driver ? `• راننده: ${r.Driver.name}` : ''} {r.startTime ? `• ${faTime(r.startTime)} تا ${faTime(r.endTime)}` : ''}
                   </p>
                 </div>
               </div>
@@ -271,7 +279,7 @@ function RoutesTab() {
               <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-3 dark:border-white/5">
                 {r.TransportStops?.map((s) => (
                   <span key={s.id} className="num inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-500 dark:bg-white/5">
-                    <Icon name="target" size={12} className="text-secondary" />{s.name}{s.time ? ` (${s.time})` : ''}
+                    <Icon name="target" size={12} className="text-secondary" />{s.name}{s.time ? ` (${faTime(s.time)})` : ''}
                   </span>
                 ))}
               </div>
@@ -296,8 +304,8 @@ function RoutesTab() {
               </select></label>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <label className="block text-xs font-bold text-slate-500">ساعت حرکت<input type="time" className="input mt-1.5" value={form.startTime ?? ''} onChange={(e) => setForm({ ...form, startTime: e.target.value })} /></label>
-            <label className="block text-xs font-bold text-slate-500">ساعت بازگشت<input type="time" className="input mt-1.5" value={form.endTime ?? ''} onChange={(e) => setForm({ ...form, endTime: e.target.value })} /></label>
+            <label className="block text-xs font-bold text-slate-500">ساعت حرکت<JalaliDatePicker timeOnly className="mt-1.5" time={form.startTime ?? ''} onTimeChange={(t) => setForm({ ...form, startTime: t })} /></label>
+            <label className="block text-xs font-bold text-slate-500">ساعت بازگشت<JalaliDatePicker timeOnly className="mt-1.5" time={form.endTime ?? ''} onTimeChange={(t) => setForm({ ...form, endTime: t })} /></label>
           </div>
           <div className="flex justify-end gap-2 border-t border-slate-200 dark:border-white/10 pt-4">
             <Button variant="secondary" onClick={() => setOpen(false)}>انصراف</Button>
@@ -351,7 +359,7 @@ function StopsTab() {
                     <tr key={s.id} className="border-b border-slate-100 dark:border-white/5 last:border-none">
                       <td className="px-4 py-3 text-sm font-bold">{s.name}</td>
                       <td className="num px-4 py-3 text-sm text-slate-400">{s.orderIndex.toLocaleString('fa-IR')}</td>
-                      <td className="num px-4 py-3 text-sm">{s.time ?? '—'}</td>
+                      <td className="num px-4 py-3 text-sm">{faTime(s.time)}</td>
                       <td className="px-4 py-3 text-xs text-slate-400">{s.address ?? '—'}</td>
                       <td className="px-4 py-3 text-left">
                         <div className="flex gap-1">
@@ -372,7 +380,7 @@ function StopsTab() {
           <label className="block text-xs font-bold text-slate-500">نام ایستگاه<input className="input mt-1.5" value={form.name ?? ''} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
           <div className="grid grid-cols-2 gap-3">
             <label className="block text-xs font-bold text-slate-500">ترتیب<NumInput className="input mt-1.5" value={form.orderIndex ?? 0} onChange={(e) => setForm({ ...form, orderIndex: Number(e.target.value) })} /></label>
-            <label className="block text-xs font-bold text-slate-500">ساعت<input type="time" className="input mt-1.5" value={form.time ?? ''} onChange={(e) => setForm({ ...form, time: e.target.value })} /></label>
+            <label className="block text-xs font-bold text-slate-500">ساعت<JalaliDatePicker timeOnly className="mt-1.5" time={form.time ?? ''} onTimeChange={(t) => setForm({ ...form, time: t })} /></label>
           </div>
           <label className="block text-xs font-bold text-slate-500">آدرس<input className="input mt-1.5" value={form.address ?? ''} onChange={(e) => setForm({ ...form, address: e.target.value })} /></label>
           <div className="flex justify-end gap-2 border-t border-slate-200 dark:border-white/10 pt-4">
@@ -510,7 +518,7 @@ function MaintenanceTab() {
                   <td className="px-4 py-3 text-sm font-bold">{m.Bus?.busNumber ?? '—'}</td>
                   <td className="px-4 py-3 text-xs text-slate-400">{m.type}</td>
                   <td className="num px-4 py-3 text-sm font-extrabold text-amber-600">{fmt(m.cost)}</td>
-                  <td className="num px-4 py-3 text-xs text-slate-400">{m.date}</td>
+                  <td className="num px-4 py-3 text-xs text-slate-400">{formatDate(m.date)}</td>
                   <td className="px-4 py-3 text-left">
                     <div className="flex gap-1">
                       <Button size="sm" variant="ghost" onClick={() => { setForm({ mode: 'maintenance', id: m.id, busId: m.busId, type: m.type, cost: m.cost, date: m.date }); setOpen(true); }}><Icon name="edit" size={14} /></Button>
@@ -532,7 +540,7 @@ function MaintenanceTab() {
                   <td className="px-4 py-3 text-sm font-bold">{f.Bus?.busNumber ?? '—'}</td>
                   <td className="num px-4 py-3 text-xs text-slate-400">{f.liters.toLocaleString('fa-IR')} لیتر</td>
                   <td className="num px-4 py-3 text-sm font-extrabold text-amber-600">{fmt(f.cost)}</td>
-                  <td className="num px-4 py-3 text-xs text-slate-400">{f.date}</td>
+                  <td className="num px-4 py-3 text-xs text-slate-400">{formatDate(f.date)}</td>
                   <td className="px-4 py-3 text-left"><Button size="sm" variant="ghost" onClick={() => { setDelId(f.id); setForm({ mode: 'fuel', deleteFuel: true }); }}><Icon name="trash" size={14} /></Button></td>
                 </tr>
               ))}
@@ -622,7 +630,7 @@ function ReportsTab() {
                   <div className="flex flex-wrap gap-1.5">
                     {r.stops?.map((s) => (
                       <span key={s.id} className="num inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-500 dark:bg-white/5">
-                        <Icon name="target" size={12} className="text-secondary" />{s.name}{s.time ? ` (${s.time})` : ''}
+                        <Icon name="target" size={12} className="text-secondary" />{s.name}{s.time ? ` (${faTime(s.time)})` : ''}
                       </span>
                     ))}
                   </div>

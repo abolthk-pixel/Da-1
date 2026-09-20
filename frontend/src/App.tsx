@@ -7,6 +7,7 @@ import { AppRouter } from '@/routes/AppRouter';
 import { useEffect } from 'react';
 import { useAppSelector } from '@/store/hooks';
 import { useRealtimeNotifications } from '@/hooks/useRealtimeNotifications';
+import { useChessRealtime } from '@/hooks/useChessRealtime';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -30,6 +31,7 @@ function ThemeSync() {
 // the notifications query cache — mounted once for the whole app.
 function RealtimeNotificationsBridge() {
   useRealtimeNotifications();
+  useChessRealtime();
   return null;
 }
 

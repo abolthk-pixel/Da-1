@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { formatDate } from '@/utils/formatDateTime';
 import { financeApi } from '@/api/finance';
 import { studentsApi } from '@/api/students';
 import { PageHeader } from '@/components/ui/PageHeader';
+import JalaliDatePicker from '@/components/ui/JalaliDatePicker';
 import { StatCard } from '@/components/ui/StatCard';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -21,17 +23,7 @@ import { useLookupLabels } from '@/hooks/useLabels';
 import { fmtAxis, yTickStyle, xTickStyle, tooltipStyle } from '@/utils/chart';
 import type { Invoice, Payment } from '@/types';
 import clsx from 'clsx';
-
-// Badge color per invoice status — a UI concern, so it stays client-side
-// while the Persian labels come from the backend lookup (invoiceStatuses).
-const INVOICE_STATUS_COLOR: Record<string, 'gray' | 'blue' | 'amber' | 'green' | 'red'> = {
-  draft: 'gray',
-  issued: 'blue',
-  partial: 'amber',
-  paid: 'green',
-  overdue: 'red',
-  cancelled: 'gray',
-};
+import { useStatusColors } from '@/hooks/useStatusColors';
 
 function Tabs({ tabs, active, onChange }: { tabs: { key: string; label: string }[]; active: string; onChange: (k: string) => void }) {
   return (
@@ -110,6 +102,7 @@ function InvoicesTab() {
   // Finance labels (invoiceStatuses / paymentMethods / paymentTypes) from the
   // shared backend lookup — no local Persian copies.
   const labels = useLookupLabels();
+  const statuses = useStatusColors();
   const [status, setStatus] = useState('');
   const [open, setOpen] = useState(false);
   const [detail, setDetail] = useState<Invoice | null>(null);
@@ -195,7 +188,7 @@ function InvoicesTab() {
               <thead><tr>{['شماره', 'دانش‌آموز', 'عنوان', 'مبلغ', 'بدهی', 'سررسید', 'سال', 'وضعیت', 'عملیات'].map((h) => <th key={h} scope="col" className="whitespace-nowrap border-b border-slate-200 dark:border-white/10 px-4 py-3 text-[11px] font-bold text-slate-400">{h}</th>)}</tr></thead>
               <tbody>
                 {rows.map((inv) => {
-                  const stColor = INVOICE_STATUS_COLOR[inv.status] ?? 'gray';
+                  const stColor = statuses.invoiceStatuses[inv.status] ?? 'gray';
                   const stLabel = labels?.invoiceStatuses[inv.status] ?? inv.status;
                   return (
                     <tr key={inv.id} className="border-b border-slate-100 dark:border-white/5 last:border-none hover:bg-slate-50 dark:hover:bg-white/5">
@@ -204,7 +197,7 @@ function InvoicesTab() {
                       <td className="px-4 py-3 text-sm">{inv.title}</td>
                       <td className="num px-4 py-3 text-sm font-bold">{fmt(inv.amount)}</td>
                       <td className="num px-4 py-3 text-sm">{inv.status === 'paid' ? '—' : fmt(inv.due ?? inv.amount - inv.discountAmount)}</td>
-                      <td className="num px-4 py-3 text-sm">{inv.dueDate}</td>
+                      <td className="num px-4 py-3 text-sm">{formatDate(inv.dueDate)}</td>
                       <td className="num px-4 py-3 text-xs text-slate-400">{inv.academicYear ?? '—'}</td>
                       <td className="px-4 py-3"><Badge color={stColor}>{stLabel}</Badge></td>
                       <td className="px-4 py-3">
@@ -242,7 +235,7 @@ function InvoicesTab() {
           <label className="block text-xs font-bold text-slate-500">مبلغ<span className="text-red-500">*</span>
             <NumInput min={0} className="input mt-1.5" value={form.amount ?? ''} onChange={(e) => setForm({ ...form, amount: Number(e.target.value) })} /></label>
           <label className="block text-xs font-bold text-slate-500">سررسید<span className="text-red-500">*</span>
-            <input type="date" className="input mt-1.5" value={form.dueDate ?? ''} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} /></label>
+            <JalaliDatePicker className="mt-1.5" value={form.dueDate ?? ''} onChange={(v) => setForm({ ...form, dueDate: v })} /></label>
           <label className="block text-xs font-bold text-slate-500">تخفیف
             <NumInput min={0} className="input mt-1.5" value={form.discountAmount ?? 0} onChange={(e) => setForm({ ...form, discountAmount: Number(e.target.value) })} /></label>
           <label className="block text-xs font-bold text-slate-500">سال تحصیلی
@@ -310,7 +303,7 @@ function InvoicesTab() {
                         <tr key={inst.id} className="border-b border-slate-100 dark:border-white/5 last:border-none">
                           <td className="num px-3 py-2 text-xs text-slate-400">قسط {inst.partNo.toLocaleString('fa-IR')}</td>
                           <td className="num px-3 py-2 font-bold">{fmt(inst.amount)}</td>
-                          <td className="num px-3 py-2 text-xs">{inst.dueDate}</td>
+                          <td className="num px-3 py-2 text-xs">{formatDate(inst.dueDate)}</td>
                           <td className="px-3 py-2">{inst.isPaid ? <Badge color="green">پرداخت‌شده</Badge> : <Badge color="amber">در انتظار</Badge>}</td>
                           <td className="px-3 py-2 text-left">
                             {payable && (
@@ -369,7 +362,7 @@ function InvoicesTab() {
         <p className="mb-3 text-xs text-slate-400">مانده بدهی: <b className="num">{fmt(detailData?.due)}</b> — مبلغ اقساط به‌صورت مساوی تقسیم می‌شود (قسط آخر باقی‌مانده را می‌گیرد).</p>
         <div className="grid grid-cols-3 gap-3">
           <label className="block text-xs font-bold text-slate-500">تعداد اقساط<NumInput min={2} max={24} className="input mt-1.5" value={plan.count} onChange={(e) => setPlan({ ...plan, count: Number(e.target.value) })} /></label>
-          <label className="block text-xs font-bold text-slate-500">اولین سررسید<input type="date" className="input mt-1.5" value={plan.firstDue} onChange={(e) => setPlan({ ...plan, firstDue: e.target.value })} /></label>
+          <label className="block text-xs font-bold text-slate-500">اولین سررسید<JalaliDatePicker className="mt-1.5" value={plan.firstDue} onChange={(v) => setPlan({ ...plan, firstDue: v })} /></label>
           <label className="block text-xs font-bold text-slate-500">فاصله (روز)<NumInput min={1} className="input mt-1.5" value={plan.interval} onChange={(e) => setPlan({ ...plan, interval: Number(e.target.value) })} /></label>
         </div>
         <div className="mt-6 flex justify-end gap-2 border-t border-slate-200 dark:border-white/10 pt-4">
@@ -471,7 +464,7 @@ function ExpensesTab() {
                     <td className="px-4 py-3 text-sm font-bold">{e.title}</td>
                     <td className="px-4 py-3 text-xs text-slate-400">{e.category}</td>
                     <td className="num px-4 py-3 text-sm font-extrabold text-red-500">{fmt(e.amount)}</td>
-                    <td className="num px-4 py-3 text-sm">{e.expenseDate}</td>
+                    <td className="num px-4 py-3 text-sm">{formatDate(e.expenseDate)}</td>
                     <td className="px-4 py-3 text-sm">{e.Vendor?.name ?? '—'}</td>
                     <td className="px-4 py-3"><Button size="sm" variant="ghost" onClick={() => setDelId(e.id)}><Icon name="trash" size={14} /></Button></td>
                   </tr>
@@ -507,7 +500,7 @@ function ExpensesTab() {
                 <option value="">—</option>
                 {(vendorsQuery.data?.data ?? []).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
               </select></label>
-            <label className="block text-xs font-bold text-slate-500">تاریخ<input type="date" className="input mt-1.5" value={form.expenseDate ?? new Date().toISOString().slice(0, 10)} onChange={(e) => setForm({ ...form, expenseDate: e.target.value })} /></label>
+            <label className="block text-xs font-bold text-slate-500">تاریخ<JalaliDatePicker className="mt-1.5" value={form.expenseDate ?? new Date().toISOString().slice(0, 10)} onChange={(v) => setForm({ ...form, expenseDate: v })} /></label>
           </div>
           <div className="flex justify-end gap-2 border-t border-slate-200 dark:border-white/10 pt-4">
             <Button variant="secondary" onClick={() => setOpen(false)}>انصراف</Button>
@@ -671,7 +664,7 @@ function FeesTab() {
         <span className="text-xs font-bold text-slate-500">صدور گروهی — سال تحصیلی:</span>
         <NumInput className="input w-28" value={issueYear} onChange={(e) => setIssueYear(Number(e.target.value))} />
         <span className="text-xs font-bold text-slate-500">سررسید:</span>
-        <input type="date" className="input w-auto" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+        <JalaliDatePicker className="w-auto" value={dueDate} onChange={setDueDate} />
       </Card>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card className="overflow-hidden">
@@ -766,7 +759,7 @@ function FeesTab() {
             </select></label>
           <div className="grid grid-cols-2 gap-3">
             <label className="block text-xs font-bold text-slate-500">سال تحصیلی<NumInput className="input mt-1.5" value={indivForm.academicYear ?? issueYear} onChange={(e) => setIndivForm({ ...indivForm, academicYear: Number(e.target.value) })} /></label>
-            <label className="block text-xs font-bold text-slate-500">سررسید<input type="date" className="input mt-1.5" value={indivForm.dueDate ?? dueDate} onChange={(e) => setIndivForm({ ...indivForm, dueDate: e.target.value })} /></label>
+            <label className="block text-xs font-bold text-slate-500">سررسید<JalaliDatePicker className="mt-1.5" value={indivForm.dueDate ?? dueDate} onChange={(v) => setIndivForm({ ...indivForm, dueDate: v })} /></label>
           </div>
           <div className="flex justify-end gap-2 border-t border-slate-200 dark:border-white/10 pt-4">
             <Button variant="secondary" onClick={() => setIndiv(null)}>انصراف</Button>

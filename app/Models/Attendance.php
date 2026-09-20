@@ -9,10 +9,15 @@ class Attendance extends BaseModel
 {
     protected $table = 'attendance';
 
+    protected $fillable = [
+        'student_id', 'class_id', 'attendance_date', 'status',
+        'remarks', 'marked_by',
+    ];
+
     /** Serialized as `statusLabel` (camelized) on every attendance payload. */
     protected $appends = ['status_label'];
 
-    public function getStatusLabelAttribute(): string
+    public function getStatusLabelAttribute(): ?string
     {
         return Constants::ATTENDANCE_STATUS_LABEL[$this->status] ?? $this->status;
     }

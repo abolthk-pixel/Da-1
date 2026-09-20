@@ -8,6 +8,10 @@ class ArticleRevision extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'article_id', 'title', 'content', 'revision_by',
+    ];
+
     protected $casts = [
         'content' => 'array',
         'created_at' => 'datetime',

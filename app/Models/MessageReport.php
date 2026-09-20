@@ -8,6 +8,11 @@ class MessageReport extends BaseModel
 {
     protected $table = 'message_reports';
 
+    protected $fillable = [
+        'message_id', 'reporter_id', 'reason', 'status',
+        'handled_by', 'handled_at',
+    ];
+
     protected function jsonRelationMap(): array
     {
         return [

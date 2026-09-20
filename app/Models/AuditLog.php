@@ -10,6 +10,11 @@ class AuditLog extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'user_id', 'action', 'resource_type', 'resource_id',
+        'ip_address', 'metadata',
+    ];
+
     protected $casts = [
         'metadata' => 'array',
     ];

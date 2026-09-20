@@ -32,5 +32,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('auth', function (Request $request) {
             return Limit::perMinutes(15, 20)->by($request->ip());
         });
+
+        // Chess move/invite spam guard — 60 writes per minute per user.
+        RateLimiter::for('chess', function (Request $request) {
+            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+        });
     }
 }

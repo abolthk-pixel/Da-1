@@ -9,6 +9,12 @@ class Grade extends BaseModel
 {
     protected $table = 'grades';
 
+    protected $fillable = [
+        'student_id', 'subject_id', 'class_id', 'assessment_type',
+        'marks', 'max_marks', 'basis', 'source', 'source_exam_id',
+        'source_assignment_id', 'comments', 'recorded_by', 'recorded_date',
+    ];
+
     protected $casts = [
         'recorded_date' => 'datetime',
     ];
@@ -16,7 +22,7 @@ class Grade extends BaseModel
     /** Serialized as `assessmentTypeLabel` (camelized) on every grade payload. */
     protected $appends = ['assessment_type_label'];
 
-    public function getAssessmentTypeLabelAttribute(): string
+    public function getAssessmentTypeLabelAttribute(): ?string
     {
         return Constants::ASSESSMENT_TYPE_LABEL[$this->assessment_type] ?? $this->assessment_type;
     }

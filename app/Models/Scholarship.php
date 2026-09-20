@@ -8,6 +8,10 @@ class Scholarship extends BaseModel
 {
     protected $table = 'scholarships';
 
+    protected $fillable = [
+        'title', 'type', 'value', 'student_id', 'description', 'is_active',
+    ];
+
     protected $casts = [
         'value' => 'string',
         'is_active' => 'boolean',

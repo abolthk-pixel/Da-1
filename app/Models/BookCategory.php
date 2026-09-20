@@ -8,6 +8,10 @@ class BookCategory extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'name', 'description',
+    ];
+
     protected $casts = [
         'created_at' => 'datetime',
     ];

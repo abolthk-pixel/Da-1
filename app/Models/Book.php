@@ -9,6 +9,12 @@ class Book extends BaseModel
 {
     protected $table = 'books';
 
+    protected $fillable = [
+        'title', 'isbn', 'author_id', 'category_id', 'publisher',
+        'publish_year', 'edition', 'language', 'description', 'cover_url',
+        'total_copies', 'shelf', 'is_digital', 'digital_url', 'digital_size_mb',
+    ];
+
     protected $casts = [
         'publish_year' => 'integer',
         'total_copies' => 'integer',

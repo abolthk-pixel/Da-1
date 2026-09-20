@@ -10,6 +10,10 @@ class ConversationReaction extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'message_id', 'user_id', 'emoji',
+    ];
+
     protected $casts = [
         'created_at' => 'datetime',
     ];

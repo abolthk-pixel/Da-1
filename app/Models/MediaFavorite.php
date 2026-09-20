@@ -8,6 +8,10 @@ class MediaFavorite extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'media_item_id', 'user_id',
+    ];
+
     protected $casts = [
         'created_at' => 'datetime',
     ];

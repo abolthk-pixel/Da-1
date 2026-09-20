@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatDate } from '@/utils/formatDateTime';
 import { libraryApi } from '@/api/library';
 import { studentsApi } from '@/api/students';
 import { PageHeader } from '@/components/ui/PageHeader';
+import JalaliDatePicker from '@/components/ui/JalaliDatePicker';
 import { StatCard } from '@/components/ui/StatCard';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -278,7 +280,7 @@ function BookDetailBody({ book, onChanged }: { book: Book; onChanged: () => void
               <option value="">انتخاب کنید</option>
               {(studentsQuery.data?.data ?? []).map((s) => <option key={s.id} value={s.id}>{s.User?.firstName} {s.User?.lastName} — {s.Class?.className}</option>)}
             </select></label>
-          <label className="block text-xs font-bold text-slate-500">سررسید<input type="date" className="input mt-1.5" value={borrowDue} onChange={(e) => setBorrowDue(e.target.value)} /></label>
+          <label className="block text-xs font-bold text-slate-500">سررسید<JalaliDatePicker className="mt-1.5" value={borrowDue} onChange={setBorrowDue} /></label>
           <div className="flex justify-end gap-2 border-t border-slate-200 dark:border-white/10 pt-4">
             <Button variant="secondary" onClick={() => setBorrowCopy(null)}>انصراف</Button>
             <Button onClick={() => borrowMut.mutate()} loading={borrowMut.isPending} disabled={!borrowStudent}>ثبت امانت</Button>
@@ -438,8 +440,8 @@ function LoansTab() {
                     <tr key={l.id} className="border-b border-slate-100 dark:border-white/5 last:border-none hover:bg-slate-50 dark:hover:bg-white/5">
                       <td className="px-4 py-3 text-sm font-bold">{l.BookCopy?.Book?.title ?? '—'}</td>
                       <td className="px-4 py-3 text-sm">{l.Student?.User ? `${l.Student.User.firstName} ${l.Student.User.lastName}` : '—'}</td>
-                      <td className="num px-4 py-3 text-xs text-slate-400">{l.loanDate}</td>
-                      <td className="num px-4 py-3 text-xs">{l.dueDate}</td>
+                      <td className="num px-4 py-3 text-xs text-slate-400">{formatDate(l.loanDate)}</td>
+                      <td className="num px-4 py-3 text-xs">{formatDate(l.dueDate)}</td>
                       <td className="px-4 py-3"><Badge color={st.color}>{st.label}</Badge>{l.fineAmount > 0 && <span className="num mr-1 text-[10px] text-red-500">جریمه {l.fineAmount.toLocaleString('fa-IR')}</span>}</td>
                       <td className="px-4 py-3">
                         <div className="flex gap-1">
@@ -480,7 +482,7 @@ function LoansTab() {
               <option value="">انتخاب کنید</option>
               {(studentsQuery.data?.data ?? []).map((s) => <option key={s.id} value={s.id}>{s.User?.firstName} {s.User?.lastName} — {s.Class?.className}</option>)}
             </select></label>
-          <label className="block text-xs font-bold text-slate-500">سررسید<input type="date" className="input mt-1.5" value={borrow.dueDate ?? new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)} onChange={(e) => setBorrow({ ...borrow, dueDate: e.target.value })} /></label>
+          <label className="block text-xs font-bold text-slate-500">سررسید<JalaliDatePicker className="mt-1.5" value={borrow.dueDate ?? new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)} onChange={(v) => setBorrow({ ...borrow, dueDate: v })} /></label>
           <div className="flex justify-end gap-2 border-t border-slate-200 dark:border-white/10 pt-4">
             <Button variant="secondary" onClick={() => setBorrowOpen(false)}>انصراف</Button>
             <Button onClick={() => borrowMut.mutate()} loading={borrowMut.isPending} disabled={!borrow.copyId || !borrow.studentId}>ثبت امانت</Button>

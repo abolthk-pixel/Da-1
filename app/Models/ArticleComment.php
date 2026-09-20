@@ -10,6 +10,10 @@ class ArticleComment extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'article_id', 'user_id', 'content', 'is_approved',
+    ];
+
     protected $casts = [
         'is_approved' => 'boolean',
         'created_at' => 'datetime',

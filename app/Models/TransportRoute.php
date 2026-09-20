@@ -9,6 +9,11 @@ class TransportRoute extends BaseModel
 {
     protected $table = 'transport_routes';
 
+    protected $fillable = [
+        'name', 'description', 'bus_id', 'driver_id',
+        'start_time', 'end_time', 'status',
+    ];
+
     protected function jsonRelationMap(): array
     {
         return [

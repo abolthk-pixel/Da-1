@@ -8,6 +8,12 @@ class Achievement extends BaseModel
 {
     protected $table = 'achievements';
 
+    protected $fillable = [
+        'student_id', 'teacher_id', 'category_id', 'title', 'description',
+        'achievement_type', 'level', 'date', 'issuer', 'attachment_url',
+        'is_public', 'is_verified', 'verified_by', 'verified_at', 'created_by',
+    ];
+
     protected $casts = [
         'date' => 'date:Y-m-d',
         'is_public' => 'boolean',

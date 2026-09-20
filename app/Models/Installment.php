@@ -8,6 +8,11 @@ class Installment extends BaseModel
 {
     protected $table = 'installments';
 
+    protected $fillable = [
+        'invoice_id', 'part_no', 'amount', 'due_date',
+        'is_paid', 'paid_at', 'paid_by',
+    ];
+
     protected $casts = [
         'amount' => 'string',
         'due_date' => 'date:Y-m-d',

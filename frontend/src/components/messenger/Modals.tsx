@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import clsx from 'clsx';
 import { Icon } from '@/components/icons/Icon';
 import { Modal } from '@/components/ui/Modal';
+import { JalaliDateTimeField } from '@/components/ui/JalaliDatePicker';
 import { Button } from '@/components/ui/Button';
 import { messengerApi, type MessengerConversation, type MessengerParticipant, type SchoolGroupTemplate } from '@/api/messenger';
 import { conversationTitle, formatFullTime, fullName, initials, ROLE_LABEL } from './utils';
@@ -372,7 +373,7 @@ export function ScheduleModal({ open, onClose, content, onSchedule, loading }: S
         </div>
         <label className="block text-xs font-bold text-slate-500">
           زمان ارسال
-          <input type="datetime-local" className="input mt-1.5" value={when} onChange={(e) => setWhen(e.target.value)} />
+          <JalaliDateTimeField className="mt-1.5" value={when} onChange={setWhen} />
         </label>
         <div className="space-y-2">
           <label className="flex cursor-pointer items-center gap-2.5 text-xs font-bold">

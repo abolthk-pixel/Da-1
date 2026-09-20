@@ -8,6 +8,11 @@ class FeeStructure extends BaseModel
 {
     protected $table = 'fee_structures';
 
+    protected $fillable = [
+        'title', 'class_id', 'amount', 'recurrence', 'academic_year',
+        'academic_term_id', 'description', 'is_active',
+    ];
+
     protected $casts = [
         'amount' => 'string',
         'is_active' => 'boolean',

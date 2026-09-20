@@ -10,6 +10,10 @@ class PollOption extends BaseModel
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'poll_id', 'text',
+    ];
+
     protected function jsonRelationMap(): array
     {
         return [

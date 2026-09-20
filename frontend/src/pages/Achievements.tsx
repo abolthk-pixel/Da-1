@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatDate } from '@/utils/formatDateTime';
 import { achievementsApi } from '@/api/achievements';
 import { studentsApi } from '@/api/students';
 import { teachersApi } from '@/api/teachers';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Card } from '@/components/ui/Card';
+import JalaliDatePicker from '@/components/ui/JalaliDatePicker';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
@@ -15,19 +17,9 @@ import { useToast } from '@/components/ui/Toast';
 import { Icon } from '@/components/icons/Icon';
 import { useAppSelector } from '@/store/hooks';
 import { useLookupLabels } from '@/hooks/useLabels';
+import { useStatusColors } from '@/hooks/useStatusColors';
 import type { Achievement } from '@/types';
 import clsx from 'clsx';
-
-// Badge color per achievement level — a UI concern, so it stays client-side
-// while the Persian names come from the backend lookup
-// (achievementLevels / achievementTypes).
-const LEVEL_COLOR: Record<string, 'gray' | 'blue' | 'amber' | 'green' | 'red'> = {
-  school: 'gray',
-  district: 'blue',
-  province: 'amber',
-  national: 'green',
-  international: 'red',
-};
 
 export default function Achievements() {
   const toast = useToast();
@@ -35,6 +27,7 @@ export default function Achievements() {
   const role = useAppSelector((s) => s.auth.user?.role);
   const canEdit = role === 'admin' || role === 'teacher';
   const labels = useLookupLabels();
+  const statuses = useStatusColors();
   const isAdmin = role === 'admin';
   const [open, setOpen] = useState(false);
   const [delId, setDelId] = useState<number | null>(null);
@@ -89,7 +82,7 @@ export default function Achievements() {
           ) : (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {rows.map((a) => {
-                const lvlColor = LEVEL_COLOR[a.level] ?? 'gray';
+                const lvlColor = statuses.achievementLevels[a.level] ?? 'gray';
                 const lvlLabel = labels?.achievementLevels[a.level] ?? a.level;
                 const typeLabel = labels?.achievementTypes[a.achievementType] ?? a.achievementType;
                 const studentName = a.Student?.User ? `${a.Student.User.firstName} ${a.Student.User.lastName}` : null;
@@ -114,7 +107,7 @@ export default function Achievements() {
                     </div>
                     {a.description && <p className="px-4 pb-2 text-xs leading-6 text-slate-500">{a.description}</p>}
                     <div className="flex items-center justify-between border-t border-slate-100 px-4 py-2.5 dark:border-white/5">
-                      <span className="num text-[11px] text-slate-400">{a.date} {a.issuer ? `• ${a.issuer}` : ''}</span>
+                      <span className="num text-[11px] text-slate-400">{formatDate(a.date)}{a.issuer ? ` • ${a.issuer}` : ''}</span>
                       <div className="flex gap-1">
                         {isAdmin && (
                           <Button size="sm" variant={a.isVerified ? 'secondary' : 'accent'} onClick={() => verify.mutate({ id: a.id, v: !a.isVerified })}>
@@ -185,7 +178,7 @@ export default function Achievements() {
               <option value="">—</option>
               {(categoriesQuery.data?.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select></label>
-          <label className="block text-xs font-bold text-slate-500">تاریخ<input type="date" className="input mt-1.5" value={form.date ?? new Date().toISOString().slice(0, 10)} onChange={(e) => setForm({ ...form, date: e.target.value })} /></label>
+          <label className="block text-xs font-bold text-slate-500">تاریخ<JalaliDatePicker className="mt-1.5" value={form.date ?? new Date().toISOString().slice(0, 10)} onChange={(v) => setForm({ ...form, date: v })} /></label>
           <label className="block text-xs font-bold text-slate-500 sm:col-span-2">توضیحات<textarea className="input mt-1.5" rows={2} value={form.description ?? ''} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
         </div>
         <div className="mt-6 flex justify-end gap-2 border-t border-slate-200 dark:border-white/10 pt-4">
